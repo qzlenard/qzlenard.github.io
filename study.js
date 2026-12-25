@@ -28,7 +28,7 @@ if(parentColumn){
  $('.backTo').setAttribute('aria-label','返回专栏 · '+parentColumn.title);
  $('.sideName span').textContent=parentColumn.title;
  $('.sideName i').textContent=parentColumn.subject||'';
- $('.paperMeta .serial').textContent='VOL. '+num(volume)+'  /  '+num(position);
+ $('.paperMeta .serial').textContent='VOL. '+columnNumber(volume)+'  /  '+num(position);
  $('.paperMeta .type').textContent='子研究'+(paper.date?' · '+paper.date:'');
  for(const [n,s] of group.entries()){
   if(part&&paper.volume!==s.volume)continue;
