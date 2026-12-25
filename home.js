@@ -1,0 +1,540 @@
+'use strict';
+const notes=$('#entries');
+$('#close').innerHTML=icon('close');
+document.title='Notes on Randomness — '+(author.name||author.alias);
+const data=columns;
+const compactPlate=matchMedia('(max-width:860px)');
+compactPlate.addEventListener('change',()=>{if(reduced.matches)plateFrame()});
+// Calendar illustration only. Each index stays on the same spoke all year.
+// The twelve sets illustrate persistence and replacement, not historical positions.
+function sectorCalendar(random){
+ const months=[
+  [1,6,13,18,25], [1,8,13,21,25], [4,8,16,21,28],
+  [4,11,16,23,28], [0,11,16,23], [0,7,12,19,23],
+  [3,7,12,19,27], [3,9,15,22,27], [5,9,15,22],
+  [5,10,17,22,29], [2,10,17,24,29], [2,6,13,18,24]
+ ];
+ const period=3.8, count=30, leaves=[],center=380;
+ const gold=night?'#f7ce76':'#ad762e',jade=night?'#a5ddbb':'#0e5844';
+ const paper=night?'#102c25':'#fffdf6';
+ const ring=(g,r,color,w,a=1)=>{
+  g.globalAlpha=a;g.strokeStyle=color;g.lineWidth=w;
+  g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()
+ };
+ const polar=(radius,angle)=>[radius*cos(angle),radius*sin(angle)];
+ // Each blade is a bent strip in polar coordinates. Both pigments use the same veins.
+ function blade(length,twist,width,shade){
+  const steps=68,bend=random()*.035-.017;
+  const path=new Path2D(),ribs=new Path2D(),axis=new Path2D(),fold=new Path2D();
+  function point(u,side=0){
+   const r=26+u*(length-26);
+   const half=width*pow(max(0,sin(PI*u)),.78)*(.94+.06*sin(13*u));
+   const a=-twist*pow(1-u,1.46)+side*half+bend*sin(TAU*u);
+   return polar(r,a)
+  }
+  path.moveTo(...point(0));axis.moveTo(...point(0));fold.moveTo(...point(0));
+  for(let k=1;k<=steps;k++){
+   const u=k/steps;
+   path.lineTo(...point(u,1));axis.lineTo(...point(u));fold.lineTo(...point(u))
+  }
+  for(let k=steps-1;k>=0;k--){
+   const u=k/steps;
+   path.lineTo(...point(u,-1));fold.lineTo(...point(u,-1))
+  }
+  path.closePath();fold.closePath();
+  for(const side of [-1,1]){
+   for(let k=1;k<=32;k++){
+    const v=.16+.828*(k+.29*random())/33;
+    const u=v-(.042+.105*sin(v*PI))*(.81+.28*random());
+    ribs.moveTo(...point(u));
+    ribs.quadraticCurveTo(...point(mix(u,v,.62),side*.14),...point(v,side*.97))
+   }
+  }
+  function pigment(warm){
+   const canvas=document.createElement('canvas');
+   canvas.width=620;canvas.height=310;
+   const g=canvas.getContext('2d');g.setTransform(2,0,0,2,0,232);
+   const gradient=g.createLinearGradient(26,0,length,0);
+   const palette=warm?(night?['#805624','#dc943a','#ffdc81','#fff0b1']:['#775526','#b37a2d','#daa449','#eac878']):
+    (night?['#0d594c',green(.37+shade*.30),green(.56+shade*.33),'#ace1a8']:
+     ['#062f29',green(.026+shade*.30),green(.31+shade*.30),green(.65+shade*.29)]);
+   [0,.36,.8,1].forEach((a,i)=>gradient.addColorStop(a,palette[i]));
+   g.fillStyle=gradient;g.fill(path);
+   g.lineWidth=1.05;g.strokeStyle=warm?gold:jade;g.globalAlpha=.85;g.stroke(path);
+   g.fillStyle=warm?'#873c0a':'#03271d';g.globalAlpha=.21;g.fill(fold);
+   g.strokeStyle=warm?'#ffefb1':'#ebf2bf';g.globalAlpha=.68;g.lineWidth=.86;g.stroke(ribs);
+   g.globalAlpha=.82;g.lineWidth=1.2;g.stroke(axis);
+   return canvas
+  }
+  return {normal:pigment(false),highlight:pigment(true)}
+ }
+ for(let i=0;i<count;i++){
+  const a=i*TAU/count-PI/2;
+  const L=235+16*sin(4*a+.37)+15*cos(7*a)+random()*27;
+  const surfaces=blade(L,1.02+random()*.085,.087+.021*random(),random());
+  leaves.push({a,L,...surfaces})
+ }
+ // Fine graduations, month labels and an engraved centre.
+ const dial=document.createElement('canvas');dial.width=dial.height=1080;
+ const d=dial.getContext('2d'),scale=dial.width/760;
+ d.setTransform(scale,0,0,scale,540,540);
+ ring(d,299,gold,1,.56);ring(d,318,jade,.8,.38);
+ d.setLineDash([1.4,6]);ring(d,211,jade,1,.34);d.setLineDash([]);
+ for(let n=0;n<120;n++){
+  const a=TAU*n/120-PI/2,major=n%10===0;
+  segment(d,...polar(major?298:n%5===0?305:310,a),...polar(317,a),major?1.7:1,major?gold:jade,major?.9:.45);
+  if(major)dot(d,...polar(298,a),2.6,gold,.9)
+ }
+ for(let i=0;i<count;i++){
+  const a=i*TAU/count-PI/2;
+  segment(d,...polar(197,a),...polar(287,a),.85,jade,.23);
+  dot(d,...polar(289,a),1.9,jade,.5)
+ }
+ function seed(c,t){
+  c.save();c.rotate(t*.042);
+  c.globalAlpha=1;c.fillStyle=paper;c.beginPath();c.arc(0,0,46,0,TAU);c.fill();
+  ring(c,45,jade,1.25,.92);ring(c,41,gold,1,.89);
+  for(let k=0;k<15;k++){
+   c.rotate(TAU/15);c.beginPath();c.ellipse(0,-17,7.6,19,0,0,TAU);
+   c.lineWidth=1.12;c.strokeStyle=jade;c.globalAlpha=.84;c.stroke()
+  }
+  dot(c,0,0,10,paper,1);ring(c,10,gold,1.5);dot(c,0,0,5.4,gold,1);c.restore()
+ }
+ return (c,t)=>{
+  const elapsed=t/period,month=floor(elapsed)%12,part=elapsed%1;
+  const next=(month+1)%12,turn=ease((part-.65)/.35);
+  const active=turn<.5?month:next,compact=compactPlate.matches;
+  c.save();c.translate(center,center);
+  c.drawImage(dial,-center,-center,760,760);
+  c.font=compact?'bold 40px "Times New Roman", serif':'italic 26px "Times New Roman", serif';
+  c.textAlign='center';c.textBaseline='middle';
+  for(let i=0;i<12;i++){
+   const a=i*TAU/12-PI/2,[x,y]=polar(compact?349:346,a);
+   if(i===active)dot(c,x,y,compact?29:22,gold,1);
+   c.fillStyle=i===active?paper:jade;c.globalAlpha=i===active?1:.86;
+   c.fillText(num(i),x,y+1)
+  }
+  const marker=(month+turn)*TAU/12-PI/2;
+  c.beginPath();c.arc(0,0,306,marker-.167,marker+.167);
+  c.strokeStyle=gold;c.lineWidth=4;c.globalAlpha=.92;c.stroke();
+  for(let i=0;i<count;i++){
+   const {a,L,normal,highlight}=leaves[i];
+   const was=months[month].includes(i),will=months[next].includes(i);
+   const strength=was&&will?1:was?1-ease(2*turn):will?ease(2*turn-1):0;
+   const wave=sin(3*a-t*1.24)*.028+cos(7*a+t*.78)*.016;
+   const length=1+wave+.037*strength;
+   const theta=a+.008*sin(t*.86+3*a)+.018*sin(t*.68);
+   c.save();c.rotate(theta);c.scale(length,length);
+   c.globalAlpha=1;c.drawImage(normal,0,-116,310,155);
+   if(strength>0){
+    c.globalAlpha=strength;c.drawImage(highlight,0,-116,310,155);
+    const x=L+8;
+    dot(c,x,0,4.3,gold,strength);
+    dot(c,x,0,1.6,paper,strength)
+   }
+   c.restore()
+  }
+  seed(c,t);c.restore()
+ }
+}
+
+function setColumnTitle(node,column){
+ const {title,wrapAt}=column;
+ if(!wrapAt){node.textContent=title;return}
+ node.replaceChildren(...[title.slice(0,wrapAt),title.slice(wrapAt)].map(text=>{
+  const phrase=document.createElement('span');
+  phrase.style.display='inline-block';
+  phrase.textContent=text;
+  return phrase
+ }))
+}
+const artList=[
+ {key:'ginkgo',name:'Ginkgo',desc:'分枝的脉络构成一片银杏叶',draw:specimen,seed:37218,start:8.3},
+ {key:'bridge',name:'Brownian Bridge',desc:'一束随机路径在相同的端点收束',draw:bridge,seed:84241,start:2.9},
+ {key:'lorenz',name:'Lorenz Attractor',desc:'轨迹在洛伦兹系统的两个旋涡间跃迁',draw:lorenz,seed:98,start:2.2},
+ {key:'ranges',name:'Fractional Brownian Motion',desc:'六层由分数布朗运动塑造的山脊',draw:ranges,seed:4198,start:3.6},
+ {key:'martingale',name:'',desc:'Lᵖ 鞅收敛。样本点 ω 取遍实数轴，图中显示 −3 到 3。纵深为过程时间 t，高度为 Xₙ(t,ω)。动画逐帧增加 n，末帧展示极限曲面。金线跟踪固定样本点的整条时间路径。',draw:martingalePlate,seed:729,start:0,side:760},
+ {key:'rotation',name:'',desc:'行业轮动示意。三十片叶子代表三十个行业，金色标出当月模拟入选的至多五个行业。外圈标记十二个月。',draw:sectorCalendar,seed:30512,start:0,side:1080}
+];
+function artFor(column){
+ const idx=artList.findIndex(a=>a.key===column.art);
+ return idx<0?3:idx
+}
+$('.sampletag').textContent=data.length+' 个专栏';
+$('.pagefoot').hidden=data.length<2;
+data.forEach((d,i)=>{
+ const a=document.createElement('button');
+ a.className='note';a.setAttribute('aria-haspopup','dialog');a.setAttribute('aria-controls','reader');
+ a.innerHTML='<span class="no"></span><span class="title"></span><span class="kind"></span><span class="count"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>';
+ a.querySelector('.no').textContent=num(i);
+ setColumnTitle(a.querySelector('.title'),d);
+ a.querySelector('.kind').textContent=d.subject||'';
+ a.querySelector('.count').textContent=d.studies.length?d.studies.length+' 篇':'待更新';
+ a.onclick=()=>openColumn(i);notes.append(a)
+});
+const profile=[
+ ['#13483b','#f2edd2','#d4b273'],
+ ['#bfcabb','#153e35','#47614d'],
+ ['#143839','#f2ebd8','#c5a870'],
+ ['#d9c6a2','#302f22','#705129']
+];
+function etching(i){
+ let svg='<svg class="etch" viewBox="0 0 176 122" aria-hidden="true" stroke="currentColor">';
+ const line=(d,w=1,a=1)=>{svg+='<path d="'+d+'" stroke-width="'+w+'" opacity="'+a+'"/>'};
+ const point=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
+ const ring=(cx,cy,rad)=>{svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rad+'"/>'};
+ if(i===0){
+  for(let j=0;j<63;j++){
+   let u=j/62,v=(u-.5)*2.74+.16,L=77+6*cos(12*u)+2*sin(54*u)-17*exp(-((u-.51)**2)/.002);
+   let x=84+L*sin(v),y=90-L*cos(v);
+   line('M84 90Q'+point(91+.3*L*sin(v),90-.5*L*cos(v))+' '+point(x,y),j%3===0?.95:.61,.98);
+  }
+  line('M84 90Q80 109 60 117',1.7);
+ }else if(i===1){
+  for(let j=0;j<36;j++){
+   let d='M8 88';
+   for(let m=1;m<=68;m++){
+    let u=m/68,z=sin(u*PI);
+    d+=' L'+point(8+160*u,88-48*u-z*(25*sin(TAU*u)+23*cos(.172*j+TAU*u)+12*sin(3.6*PI*u+j*.34)))
+   }
+   line(d,.79,.85);
+  }
+  ring(8,88,2.6);ring(168,40,2.6)
+ }else if(i===2){
+  let x=3,y=7,z=19,d='';
+  for(let n=0;n<2300;n++){
+   const dx=10*(y-x),dy=x*(28-z)-y,dz=x*y-z*8/3;
+   x+=.005*dx;y+=.005*dy;z+=.005*dz;
+   if(n>100&&n%3===0)d+=(d?' L':'M')+point(88+x*3.95,117-z*2.25-x*.44)
+  }line(d,.59,.95)
+ }else{
+  ring(127,26,12);ring(127,26,14.5);
+  for(let j=0;j<25;j++){
+   let d='M4 103';
+   for(let m=1;m<=100;m++){
+    let u=m/100,z=sin(PI*u)**.7,h=69-2.05*j+8*sin(11*u+.13*j)+3*cos(17*u+j*.32)+2*sin(48*u);
+    d+=' L'+point(4+168*u,103-h*z)
+   }line(d,j%5?.6:1)
+  }
+ }
+ return svg+'</svg>'
+}
+const markKey=i=>'column-'+data[i].slug;
+const saved=new Set((preference('marks')||'').split(',').filter(Boolean));
+const isSaved=i=>saved.has(markKey(i));
+const volumes=$('#volumes'),shelf=$('#shelf');
+function layout(list){
+ shelf.hidden=list;notes.hidden=!list;
+ $('#volView').setAttribute('aria-pressed',!list);$('#listView').setAttribute('aria-pressed',list)
+}
+$('#volView').onclick=()=>{layout(false);preference('view','books')};
+$('#listView').onclick=()=>{layout(true);preference('view','list')};
+layout(preference('view')==='list');
+function mark(i){
+ const yes=isSaved(i);
+ notes.children[i].classList.toggle('saved',yes);volumes.children[i].classList.toggle('saved',yes);
+ volumes.children[i].setAttribute('aria-label',(yes?'已收藏 · ':'')+data[i].title);
+ $('#save').setAttribute('aria-pressed',yes);
+ $('#save').setAttribute('aria-label',yes?'取消收藏专栏':'收藏专栏');
+}
+data.forEach((m,i)=>{
+ let v=document.createElement('button'),[bg,fg,foil]=profile[i%profile.length];
+ notes.children[i].style.setProperty('--binding',bg);v.className='volume';v.style.cssText='--cloth:'+bg+';--print:'+fg+';--foil:'+foil;
+ v.innerHTML='<span class="book"><span class="jacket"><span class="plateNo">Nº &nbsp;'+num(i)+'</span><span class="plateTitle"></span>'+etching(artFor(m))+'<span class="bm"></span></span></span>';
+ setColumnTitle(v.querySelector('.plateTitle'),m);
+ v.setAttribute('aria-haspopup','dialog');v.setAttribute('aria-controls','reader');v.onclick=()=>openColumn(i);
+ volumes.append(v);mark(i)
+});
+
+
+function partHash(d, key){ return columnHash(d)+(key?'/'+key:'') }
+function selectedPart(d){
+ const key=location.hash.slice(columnHash(d).length+1);
+ return d.parts?.some(v=>v.id===key)?key:''
+}
+function fillContents(d){
+ const tools=$('#reader .tools');
+ let search=tools.querySelector('.catalogue-link');
+ if(d.catalogue){
+  if(!search){
+   search=document.createElement('a');search.className='catalogue-link';
+   search.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>全书检索';
+   tools.prepend(search);
+  }
+  search.href=d.catalogue;
+ }else search?.remove();
+ if(!d.parts?.length)return baseContents(d);
+ const body=$('#content');body.replaceChildren();
+ const add=(parent,tag,cls,txt)=>{
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(txt)el.textContent=txt;
+  parent.append(el);return el
+ };
+ if(d.intro)add(body,'p','volume-deck',d.intro);
+ const bar=add(body,'div','tocLabel');
+ const named=d.parts.filter(part=>part.id!=='Z').length;
+ add(bar,'span','',named+' 卷'+(named<d.parts.length?'与附录':'')+'　·　'+d.studies.length+' 篇');
+ if(d.slug==='mathematical-methods'){
+  bar.firstElementChild.textContent=named+' 卷 · '+d.studies.length+' 篇独立推导';
+  const link=add(bar,'a','method-list','数学总目 ↗');link.href=d.catalogue;
+ }
+ const turnCount=d.studies.filter(s=>s.turningPoint).length;
+ if(d.catalogue&&turnCount){
+  const link=add(bar,'a','turn-list',turnCount+' 处转折');
+  link.href=d.catalogue+'#turns';
+  link.prepend(turnLeaf());link.title='按研究顺序阅读金叶标出的转折篇目'
+ }
+ const methods=d.studies.filter(v=>v.methodArticle).length;
+ if(d.catalogue&&methods){
+  const tally=bar.firstElementChild;
+  tally.classList.add('full-count');
+  const shortCount=add(bar,'span','short-count',d.studies.length+' 篇');tally.after(shortCount);
+  const methodLink=add(bar,'a','method-list',methods+' 篇方法');
+  methodLink.href=d.catalogue+'#methods';methodLink.title='阅读统计学习与模型推导';
+ }
+ const jump=add(bar,'button','parts-toggle','展开全部');
+ jump.type='button';jump.setAttribute('aria-expanded','false');
+ const group=add(body,'div','parts'),active=selectedPart(d),tracks=[];
+ const reveal=s=>requestAnimationFrame(()=>{
+  if(!reader.open)return;
+  copy.scrollTo({top:copy.scrollTop+s.getBoundingClientRect().top-copy.getBoundingClientRect().top-10,behavior:'instant'})
+ });
+ function syncToggle(){
+  const all=tracks.length>0&&tracks.every(x=>x.open);
+  jump.textContent=all?'收起全部':'展开全部';
+  jump.setAttribute('aria-expanded',String(all))
+ }
+ function renderPapers(list,papers){
+  for(const paper of papers){
+   const li=add(list,'li',''),item=add(li,'a','');
+   item.href='studies/'+encodeURIComponent(paper.slug)+'.html';item.dataset.slug=paper.slug;
+   item.addEventListener('click',ev=>{
+    if(!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&!ev.altKey&&d.parts.some(x=>x.id===paper.volume))
+     history.replaceState({...history.state,fromStudy:paper.slug},'',partHash(d,paper.volume))
+   });
+   add(item,'span','seq',paper.code||num(d.studies.indexOf(paper)));
+   const label=add(item,'span','paperTitle',paper.title);
+   if(paper.researchPeriod)add(label,'small','',(paper.periodLabel||'研究时间')+'　'+paper.researchPeriod.replace(/ /g,''));
+   else if(paper.date)add(label,'small','',paper.date);
+   if(paper.methodArticle){
+    item.classList.add('essay-method');
+    const line=label.querySelector('small');
+    if(line)add(line,'span','method-kind','方法篇')
+   }
+   if(paper.turningPoint){
+    item.classList.add('is-turn');
+    item.title=paper.turningPoint;
+    const mark=add(label.querySelector('small')||label,'span','turn-label','研究转折');
+    mark.prepend(turnLeaf());
+   }
+   add(item,'span','east','→')
+  }
+ }
+ for(const part of d.parts){
+  const papers=d.studies.filter(item=>item.volume===part.id);
+  if(!papers.length)continue;
+  const details=add(group,'details','part');details.open=active===part.id;
+  const summary=add(details,'summary','');summary.id='part-'+part.id;
+  add(summary,'i','',part.id==='Z'?'附':part.id);
+  const name=add(summary,'b','',part.name);
+  const turns=papers.filter(p=>p.turningPoint);
+  if(turns.length){
+   const mark=add(name,'span','turn-hint');
+   mark.title='研究转折 · '+turns.map(p=>p.code+' '+p.title).join('、');
+   mark.setAttribute('aria-label',mark.title);mark.setAttribute('role','img');
+   mark.append(turnLeaf());
+  }
+  add(summary,'small','',papers.length+' 篇');
+  renderPapers(add(details,'ol','toc'),papers);
+  tracks.push(details);
+  summary.onclick=ev=>{
+   ev.preventDefault();const opening=!details.open;
+   if(opening)for(const el of tracks)el.open=false;
+   details.open=opening;
+   history.replaceState(history.state,'',partHash(d,opening?part.id:''));
+   if(opening)reveal(summary);
+   syncToggle();
+  };
+  if(details.open){
+   const focus=Array.from(details.querySelectorAll('a')).find(x=>x.dataset.slug===history.state?.fromStudy);
+   reveal(focus||summary)
+  }
+ }
+ const extra=d.studies.filter(p=>!d.parts.some(part=>p.volume===part.id));
+ if(extra.length)renderPapers(add(group,'ol','toc'),extra);
+ jump.onclick=()=>{
+  const open=!tracks.every(x=>x.open);
+  for(const el of tracks)el.open=open;
+  history.replaceState(history.state,'',partHash(d,''));
+  syncToggle()
+ };
+ syncToggle();showPaperMarks()
+}
+function baseContents(d){
+ const body=$('#content');
+ body.replaceChildren();
+ if(d.intro){
+  const intro=document.createElement('p');intro.className='introtext';
+  intro.textContent=d.intro;body.append(intro)
+ }
+ const label=document.createElement('div');label.className='tocLabel';
+ if(!d.studies.length){
+  label.textContent='专栏目录';
+  const empty=document.createElement('p');empty.className='introtext';
+  empty.textContent='暂未收录子研究。';
+  body.append(label,empty);
+  return
+ }
+ label.innerHTML='<span>专栏目录</span><span>共 '+d.studies.length+' 篇</span>';
+ const list=document.createElement('ol');list.className='toc';list.setAttribute('aria-label',d.title+'子研究');
+ for(const [index,paper] of d.studies.entries()){
+  const item=document.createElement('li'),link=document.createElement('a');
+  link.href='studies/'+encodeURIComponent(paper.slug)+'.html';
+  link.innerHTML='<span class="seq" aria-hidden="true">'+num(index)+'</span><span class="paperTitle"></span><span class="east" aria-hidden="true">→</span>';
+  link.querySelector('.paperTitle').textContent=paper.title;
+  link.dataset.slug=paper.slug;
+  item.append(link);list.append(item);
+ }
+ body.append(label,list);showPaperMarks()
+}
+function showPaperMarks(){
+ for (const a of document.querySelectorAll('.toc a[data-slug]')){
+  const yes=preference('paper.'+a.dataset.slug)==='1';
+  a.classList.toggle('marked',yes);
+  a.setAttribute('aria-label',(yes?'已收藏 · ':'')+a.querySelector('.paperTitle').textContent)
+ }
+}
+let opened=-1,anchor=null,locking=false,plateDraw,plateTime=0,plateLast=0;
+const panel=$('.openbook'),copy=$('#reader .copy'),flight=$('#flight');
+function plateFrame(){
+ if(opened<0||!plateDraw)return;
+ const g=$('#plate').getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);
+ g.clearRect(0,0,g.canvas.width,g.canvas.height);g.lineCap=g.lineJoin='round';
+ if(g.canvas.width===g.canvas.height)g.scale(g.canvas.width/760,g.canvas.height/760);
+ plateDraw(g,plateTime,true);g.restore()
+}
+function preparePage(i){
+ opened=i;plateDraw=null;copy.scrollTop=0;copy.closest('#leaf').style.removeProperty('--turn');
+ const d=data[i],illustration=artList.find(a=>a.key===d.plateArt)||artList[artFor(d)];
+ panel.style.setProperty('--case',profile[i%profile.length][0]);
+ panel.classList.toggle('math-edition',d.slug==='mathematical-methods');setColumnTitle($('#headline'),d);$('#kind').textContent=d.subject||'研究专栏';
+ fillContents(d);
+ $('#folioId').textContent=(author.alias||author.name).toUpperCase()+'   /   VOL. '+num(i);
+ $('#plateName').textContent=d.slug==='mathematical-methods'?'':illustration.name;
+ const canvas=$('#plate');
+ canvas.width=illustration.side||760;canvas.height=illustration.side||546;
+ canvas.dataset.illustration=illustration.key;
+ canvas.setAttribute('aria-label',illustration.desc);
+ $('#pageIndex').textContent=num(i)+'   /   '+String(data.length).padStart(2,'0');
+ $('#earlier').disabled=!i;$('#later').disabled=i===data.length-1;
+ mark(i);
+ const factor=px;px=1;
+ try{plateDraw=illustration.draw(generator(illustration.seed))}finally{px=factor}
+ plateTime=reduced.matches?8.6:illustration.start;plateLast=0;plateFrame()
+}
+function columnOrigin(i){return i<0?null:shelf.hidden?notes.children[i]:volumes.children[i]}
+function turnTo(i){
+ if(locking||i<0||i>=data.length||i===opened)return;
+ const f=i>opened?1:-1;anchor?.classList.remove('taken');anchor=columnOrigin(i);
+ anchor.classList.add('taken');preparePage(i);
+ history.replaceState(history.state,'',columnHash(data[i]));
+ if(!reader.contains(document.activeElement)||document.activeElement.disabled)$('#close').focus({preventScroll:true});
+ if(!reduced.matches){
+  copy.animate([{opacity:.25,transform:'translateX('+f*20+'px)'},{opacity:1,transform:'none'}],{duration:295,easing:'ease-out'});
+  $('#plate').animate([{opacity:.12},{opacity:1}],{duration:380})
+ }
+}
+function fly(close){
+ if(reduced.matches)return Promise.resolve();
+ const a=panel.getBoundingClientRect(),src=anchor?.getBoundingClientRect(),right=$('#leaf').getBoundingClientRect();
+ const isBook=anchor&&anchor.classList.contains('volume')&&innerWidth>860;
+ const dur=isBook?close?440:625:close?260:370;
+ const opt={duration:dur,easing:'cubic-bezier(.24,.73,.33,1)',direction:close?'reverse':'normal',fill:'both'};
+ const anims=[];
+ if(src&&isBook){
+  const jacket=anchor.querySelector('.jacket').cloneNode(true);
+  const book=document.createElement('div');book.style.cssText=anchor.style.cssText;book.className='flying';book.append(jacket);
+  Object.assign(book.style,{left:right.x+'px',top:right.y+'px',width:right.width+'px',height:right.height+'px'});
+  flight.replaceChildren(book);
+  const dx=src.x-right.x,dy=src.y-right.y+(src.height-right.height)/2;
+  anims.push(book.animate([
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+src.width/right.width+','+src.height/right.height+')',opacity:1},
+   {transform:'translate('+(-right.width*.097)+'px,0) scale(.91)',offset:.42,opacity:1},
+   {transform:'perspective(1900px) rotateY(-18deg)',offset:.57,opacity:1},
+   {transform:'perspective(1900px) rotateY(-93deg)',offset:.84,opacity:0},
+   {transform:'perspective(1900px) rotateY(-138deg)',opacity:0}],opt));
+  anims.push(panel.animate([{opacity:0,transform:'scale(.82)',clipPath:'inset(0 0 0 46%)'},{offset:.37,opacity:0,transform:'scale(.89)',clipPath:'inset(0 0 0 46%)'},{offset:.60,opacity:1,transform:'scale(.97)',clipPath:'inset(0 0 0 46%)'},{opacity:1,transform:'scale(1)',clipPath:'inset(-90px)'}],opt))
+ }else if(src&&opened>=0){
+  const ox=(src.left+src.width*.5)-(a.left+a.width*.5),oy=src.y+src.height*.5-a.top-a.height*.5;
+  const entry='translate('+ox+'px,'+oy+'px) scale('+Math.min(1,src.width/a.width)+','+Math.min(.8,src.height/a.height)+')';
+  anims.push(panel.animate([{opacity:.08,transform:entry},{opacity:1,transform:'none'}],opt));
+  anims.push(copy.animate([{opacity:0},{offset:.42,opacity:0},{opacity:1}],opt))
+ }else anims.push(panel.animate([{opacity:.1,transform:'translateY(10px)'},{opacity:1,transform:'none'}],opt));
+ return Promise.all(anims.map(anim=>anim.finished.catch(()=>{}))).then(()=>{for(const anim of anims)anim.cancel();flight.replaceChildren()})
+}
+async function unfold(i){
+ if(reader.open||locking)return;
+ locking=true;anchor=columnOrigin(i);cursor.x=cursor.y=cursor.tx=cursor.ty=0;
+ preparePage(i);reader.showModal();$('#close').focus({preventScroll:true});
+ anchor?.classList.add('taken');await fly(false);locking=false;
+ if(pendingClose){pendingClose=false;shut()}else if(syncLater){syncLater=false;syncColumn()}
+}
+let pendingClose=false;
+async function shut(){
+ if(locking){pendingClose=true;return}
+ if(!reader.open)return;locking=true;
+ const source=anchor;
+ await fly(true);anchor?.classList.remove('taken');reader.close();opened=-1;plateDraw=null;anchor=null;locking=false;pendingClose=false;last=0;
+ if(source)source.focus({preventScroll:true});
+ if(syncLater){syncLater=false;syncColumn()}
+}
+$('#save').onclick=()=>{
+ if(opened<0)return;
+ if(isSaved(opened))saved.delete(markKey(opened));else saved.add(markKey(opened));
+ preference('marks',Array.from(saved).join(','));mark(opened)
+};
+$('#earlier').onclick=()=>turnTo(opened-1);
+$('#later').onclick=()=>turnTo(opened+1);
+$('#close').onclick=dismiss;
+reader.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+reader.onclick=e=>{if(e.target===reader)dismiss()};
+reader.addEventListener('keydown',e=>{
+ if(opened<0)return;
+ if(data.length>1&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();turnTo(opened+(e.key==='ArrowRight'?1:-1))}
+});
+
+
+// Each column has an address. History restores the book when returning from a study.
+function openColumn(i){
+ if(locking||reader.open)return;
+ history.pushState({fromShelf:true},'',columnHash(data[i]));
+ unfold(i);
+}
+function syncColumn(){
+ const i=data.findIndex(d=>location.hash===columnHash(d)||location.hash.startsWith(columnHash(d)+'/'));
+ if(locking){syncLater=true;return}
+ if(i<0){if(reader.open)shut();return}
+ if(reader.open&&opened===i){copy.scrollTop=0;fillContents(data[i]);return}
+ if(!reader.open){
+  const row=columnOrigin(i);
+  const {top,bottom}=row.getBoundingClientRect();
+  if(bottom<0||top>innerHeight)row.scrollIntoView({block:'center',behavior:'instant'});
+  unfold(i);
+ }else turnTo(i);
+}
+function dismiss(){
+ if(history.state?.fromShelf){history.back();return}
+ history.replaceState(null,'',location.href.split('#')[0]);
+ shut()
+}
+let syncLater=false;
+window.addEventListener('storage',e=>{if(e.key?.startsWith('viridis.paper.'))showPaperMarks()});
+window.addEventListener('popstate',syncColumn);
+window.addEventListener('pageshow',e=>{
+ if(e.persisted){
+  showPaperMarks();
+
+ }
+ syncColumn()
+});

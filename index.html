@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9f8f0">
+<title>Yuheng Wu · qzlenard</title>
+<meta name="description" content="Yuheng Wu 的个人主页，收录概率、计算和金融市场的研究笔记。">
+<script>
+// Preserve links to the series made before the introduction became the home page.
+if(location.hash==='#notes'||location.hash.startsWith('#column/'))location.replace('research.html'+location.hash);
+try{if(localStorage.getItem('viridis.night')==='1')document.documentElement.dataset.night=''}catch{}
+</script>
+<link rel="stylesheet" href="viridis.css">
+</head>
+<body id="top" class="profilePage">
+<div id="canopy" aria-hidden="true"></div>
+<div class="shell">
+<header>
+ <a class="brand" href="./index.html"><span class="insignia"><svg id="mark" viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true"></svg></span><span class="wordmark">qzlenard</span></a>
+ <nav aria-label="网站导航">
+  <a aria-current="page" href="index.html">关于我</a><a href="research.html">研究专栏</a><span class="rule"></span>
+  <div class="prefs"><button id="night" class="ico tip" aria-label="深色模式"></button></div>
+ </nav>
+</header>
+<main class="welcome">
+ <section class="personal">
+  <div class="eyebrow">About me</div>
+  <h1 id="fullName" lang="en">Yuheng <em>Wu</em><span>.</span></h1>
+  <div id="bio"></div>
+  <div class="actions">
+   <a href="research.html" class="enter">进入研究专栏 <svg aria-hidden="true" viewBox="0 0 30 16"><path d="M1 8h27m-7-7 7 7-7 7"/></svg></a>
+   <div class="author-links"></div>
+  </div>
+ </section>
+ <figure class="portrait">
+  <canvas id="art" role="img" aria-label="两端固定的布朗桥样本路径，绿色曲线随时间舒展、收束"></canvas>
+  <figcaption><i>Brownian Bridge</i><b aria-hidden="true"></b><span>B(t) = W(t) − t W(1)</span></figcaption>
+ </figure>
+</main>
+<footer><span></span><i>Probability &nbsp; · &nbsp; Computation &nbsp; · &nbsp; Finance</i></footer>
+</div>
+<script src="profile.js"></script>
+<script src="common.js"></script>
+<script src="intro.js"></script>
+<script src="landscape.js"></script>
+</body></html>

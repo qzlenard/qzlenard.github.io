@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f8f3">
+<meta name="description" content="Viridis，关于概率、计算与金融市场的个人研报与研究笔记。">
+<title>Viridis — Notes on Randomness</title>
+<script>try{if(localStorage.getItem('viridis.night')==='1')document.documentElement.dataset.night=''}catch{}</script>
+<link rel="stylesheet" href="viridis.css">
+</head>
+<body id="top">
+<div id="canopy" aria-hidden="true"></div>
+<div class="shell">
+<header>
+ <a class="brand" href="index.html"><span class="insignia"><svg id="mark" viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true"></svg></span><span class="wordmark">qzlenard</span></a>
+ <nav aria-label="页内导航">
+
+  <a href="index.html">关于我</a><a aria-current="page" href="#notes">研究专栏</a><span class="rule"></span>
+  <div class="prefs">
+   <button id="night" class="ico tip" aria-label="深色模式"></button>
+  </div>
+ </nav>
+</header>
+<main>
+<section class="hero" id="atlas" aria-label="青绿远山与布朗桥">
+ <div class="intro">
+ <div class="eyebrow">Research Journal</div>
+ <h1 lang="en">Notes on<br><em>Randomness</em><span>.</span></h1>
+ <p class="dek">关于概率、计算与金融市场的研究笔记。</p>
+ </div>
+ <figure>
+ <canvas id="art" role="img" aria-label="六层山峰错落起伏，山脚的布朗桥样本路径在两端收束"></canvas>
+
+ </figure>
+</section>
+
+<section id="notes">
+ <div class="line"><h2>研究专栏<i>Research Series</i></h2>
+  <div id="layout" role="group" aria-label="专栏视图">
+   <span class="sampletag"></span><i></i><button id="volView" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14m4-14v14m4-12v12m2-13 4 13"/></svg>书架</button>
+   <i></i>
+   <button id="listView" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h1m3 0h10M3 10h1m3 0h10M3 15h1m3 0h10"/></svg>目录</button>
+  </div>
+ </div>
+ <div id="shelf" hidden><div id="volumes"></div><div id="plank"></div></div>
+ <div id="entries"></div>
+</section>
+</main>
+<footer><span>Viridis &nbsp;·&nbsp; Notes on Randomness</span><a href="#top">回到顶部 ↑</a></footer>
+</div>
+<dialog id="reader" aria-labelledby="headline">
+ <article class="openbook">
+  <div id="frontispiece">
+   <div id="folioId"></div>
+   <canvas id="plate" width="760" height="546" role="img"></canvas>
+   <i id="plateName"></i>
+
+  </div>
+  <div id="leaf">
+   <div class="detailtop"><div id="kind"></div>
+    <div class="tools"><button class="ico tip" id="save" aria-label="夹入书签" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4Z"/></svg></button><button class="ico tip" id="close" aria-label="合上"></button></div>
+   </div>
+   <div class="copy" tabindex="0"><h3 id="headline" aria-live="polite"></h3><div id="content"></div></div>
+   <div class="pagefoot"><button id="earlier">← 上一专栏</button><span id="pageIndex"></span><button id="later">下一专栏 →</button></div>
+  </div>
+ </article>
+ <div id="flight" aria-hidden="true"></div>
+</dialog>
+<script src="profile.js"></script>
+<script src="columns.js"></script>
+<script src="common.js"></script>
+<script src="landscape.js"></script>
+<script src="curves.js"></script>
+<script src="home.js"></script>
+</body></html>

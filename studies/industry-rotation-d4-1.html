@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知道噪声协方差，动态样条仍只在突变场景胜过静态均值 · 行业轮动研究手记 D4.1</title><meta name="description" content="模拟里把噪声参数交给模型，八种场景的端点误差都下降了。换成最简单的静态估计来比，七种场景仍然落后。两次比较中，变的是对手，也变了我们对降噪作用的判断。">
+<meta name="color-scheme" content="light"><style>*{box-sizing:border-box}
+
+:root{--ink:#192e30;--black:#102b2c;--sea:#006855;--mut:#566e6c;--line:#d6e0dc;--paper:#fffefa;--ochre:#a54c28;--size:16px;--serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;--navy:#183f3e;--nums:Georgia,"Times New Roman",serif}
+
+body{margin:0;background:var(--paper);font:16px/1.72 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+::selection{background:#c6e6da;color:#082d27}
+a{color:var(--sea);text-decoration:none}
+button,input{font:inherit;color:inherit;accent-color:var(--sea)}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:hover,a:hover{color:var(--sea);text-decoration:underline;text-underline-offset:.24em}
+:focus-visible{outline:2px solid #ae622e;outline-offset:4px}
+a,button,summary{-webkit-tap-highlight-color:transparent}
+svg{display:block}
+
+.wrap{width:min(1160px,90vw);margin:auto}
+.skip{position:fixed;top:-200px;padding:9px 20px;background:#fff;z-index:9}
+.skip:focus{top:5px}
+
+.top{position:sticky;top:0;z-index:6;background:rgba(255,254,250,.98);border-bottom:1px solid var(--line)}
+.top .wrap,.actions,.wordmark,.act,.jump,.chart-controls,.groupnav,.reader-foot,.groupnav div{display:flex;align-items:center}
+.top .wrap,.chart-controls,.groupnav,.reader-foot{justify-content:space-between}
+.top .wrap{height:66px}
+.wordmark{gap:12px;font-size:18px;font-weight:700;color:var(--black);letter-spacing:.06em}
+.wordmark svg{width:36px;height:35px}
+.wordmark:hover{text-decoration:none}
+.actions{gap:25px;font-weight:500}
+.act{gap:7px;font-size:14px;min-height:40px}
+.act svg{width:17px;height:17px}
+.uifont{font:600 17px var(--nums)}
+.uifont i{font:normal 13px var(--nums)}
+.top b.line{width:1px;background:#c9d2cd;height:17px}
+.track{position:absolute;bottom:-1px;width:100%;height:2px}
+.track div{width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:var(--sea)}
+
+.mast{border-bottom:1px solid #c6d6d0;background:linear-gradient(103deg,#f7f7ed,#eff5ef)}
+.mast .wrap{padding:42px 0 38px;display:grid;grid-template-columns:1.34fr 1fr;align-items:center;gap:6%}
+.overline,.section-no,.eyebrow,.side-title{font-size:13px;font-weight:600;color:var(--sea);letter-spacing:.13em}
+.overline{display:flex;align-items:center;gap:14px}
+.overline b{font:italic bold 23px var(--nums);letter-spacing:.025em}
+.overline i,.section-no i{width:35px;height:1px;background:currentColor;display:inline-block}
+
+h1,h2,h3,p,figure,blockquote{margin:0}
+h1{font:700 clamp(38px,4.04vw,58px)/1.33 var(--serif);color:#102e2c;letter-spacing:-.035em;margin:.36em 0 .37em}
+h1 span{white-space:nowrap}
+h1 em{font:normal 500 1.1em/1 var(--nums);color:var(--sea);letter-spacing:-.045em;white-space:nowrap}
+.deck{font-size:clamp(16px,1.34vw,20px);color:#3f5e58;line-height:1.7;letter-spacing:.012em}
+.meta{margin-top:27px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#4f6660;letter-spacing:.035em}
+.meta i{height:12px;width:1px;background:#a5b6ae}
+
+.interact{min-width:0;align-self:center;margin:0}
+.plot{width:100%;touch-action:pan-y;cursor:crosshair}
+.chart-controls{border-top:1px solid #bfd3c9;margin:2px 0 0;gap:6px;padding-top:11px;color:#536e65;font-size:12.5px}
+.chart-controls .date{display:flex;align-items:center;gap:4px}
+.date button{display:grid;place-items:center;width:30px;height:30px;border-radius:100%;border:1px solid #b3c8bc;color:var(--sea)}
+.date button:hover{background:#d6eae0;text-decoration:none}
+.date button svg{width:15px}
+.date strong{font-size:14px;min-width:98px;text-align:center;color:var(--black);font-weight:600}
+.hint{font-size:12px}
+.hint .dot{color:var(--sea)}
+
+.layout{max-width:1104px;display:grid;grid-template-columns:minmax(0,755px) minmax(194px,235px);column-gap:9%;justify-content:space-between;align-items:start}
+article{font-size:var(--size);min-width:0;padding:36px 0 44px;line-height:1.68}
+article p{margin:0 0 .7em;line-break:strict;letter-spacing:0;text-align:justify}
+article p strong{font-weight:700;color:#005946}
+.open p:first-of-type{font-size:1.1em;line-height:1.68}
+section{position:relative;min-width:0;padding:0 0 1.7em}
+section+section{padding-top:1.45em;border-top:1px solid var(--line)}
+section.chapter{padding-top:1.75em;border-top:2px solid #1d5d54}
+section:target h2{color:var(--sea)}
+.section-no{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:14px}
+.section-no b{font:italic 22px var(--nums);letter-spacing:0}
+
+[id]{scroll-margin-top:93px}
+h2{font-size:1.68em;color:var(--black);line-height:1.43;margin:0 0 .56em;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:1.17em;color:#103c37;line-height:1.54;margin:1.25em 0 .46em;font-weight:700;text-wrap:pretty}
+small{display:block;font-size:.8em;line-height:1.58;margin:.4em 0 .95em;color:#5b706f}
+.note,.main{background:#eff5f0;color:#124a41;font-size:.97em;font-weight:500;line-height:1.66;padding:.8em 1.15em;border-left:3px solid #268772;margin:1.15em 0 .58em}
+.main b{display:block;font-size:13px;font-weight:700;letter-spacing:.12em;margin-bottom:.38em;color:var(--sea)}
+.main{font-weight:600;font-size:1.05em}
+.source{font-size:12.8px;line-height:1.65;color:#617571;display:flex;gap:12px;align-items:baseline;margin:2em 0 .18em}
+.source span{flex:none;font-size:12px;letter-spacing:.08em;color:#53726a}
+.source a{color:inherit}
+
+aside{padding-top:39px;position:sticky;top:66px;align-self:start;max-height:calc(100vh - 69px);overflow:auto;scrollbar-width:thin;padding-bottom:24px}
+.side-title{padding:0 0 14px;font-size:14px;color:#284a46;border-bottom:1px solid #a9c4b8;margin-bottom:11px}
+.rail{display:grid;gap:1px}
+.rail a{display:flex;align-items:center;gap:12px;padding:6px 0 6px 12px;color:#566965;line-height:1.6;font-size:14px;border-left:2px solid transparent}
+.rail a:hover{background:#f1f5f1}
+.rail b{font:italic 15px var(--nums);min-width:18px;color:var(--sea)}
+.rail a[aria-current]{color:var(--sea);border-color:var(--sea);font-weight:700;background:linear-gradient(to right,#e9f3ed,transparent)}
+.rail .extras{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+.sidefoot{font-size:13px;display:flex;gap:10px;justify-content:space-between;margin-top:15px;border-top:1px solid var(--line);padding-top:15px}
+.sidefoot a{display:flex;align-items:center;gap:.5em}
+.sidefoot svg{height:14px;width:14px}
+
+.cap{font-weight:600;line-height:1.65;font-size:.94em;color:#1c4341;margin:1.25em 0 .5em;display:flex;gap:.85em}
+.cap b{font-size:.9em;color:var(--sea);white-space:nowrap;font-weight:600}
+.sc{overflow:auto;width:100%;margin:.45em 0 .8em;scrollbar-width:thin;scrollbar-color:#aac6bd transparent}
+.sc:has(+small){margin-bottom:.6em}
+.sc table{border-spacing:0;min-width:100%;border-bottom:1px solid #adbfba;line-height:1.63;font-size:.83em;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:.5em .82em;text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{background:var(--navy);color:#fff;font-weight:500}
+td{background:#fffefa}
+tr:nth-child(even) td{background:#f1f4f2}
+tr.em td{background:#e1f1e9;color:#075948;font-weight:600}
+tr:hover td{background:#faf2dc}
+th:first-child,td:first-child{position:sticky;left:0;z-index:1}
+.sourcet tr td,.sourcet th{text-align:left}
+.sourcet td:last-child{font: .93em Consolas,monospace}
+.sourcet table{font-size:.79em}
+.math{display:flex;align-items:center;justify-content:space-between;gap:1em;overflow:auto;margin:.72em 0 .9em;padding:9px 1px;scrollbar-width:thin}
+.math img{flex:none;display:block;margin:auto}
+.math span{font:italic .94em var(--nums);color:#4b7167}
+
+.row{display:flex;align-items:stretch;gap:8px;margin:.55em 0 1.1em}
+.block{border-top:2px solid #476e7a;background:#f0f4f4;padding:.92em .3em;text-align:center;flex:1;line-height:1.58;font-size:.81em}
+.block strong{font-size:1.09em;color:var(--navy);display:block;margin-bottom:.23em}
+.block:nth-child(3),.block:nth-child(7){background:#e6f1eb;border-top-color:#00705c}
+.arrow{align-self:center;color:#649382}
+.viz{display:block;width:100%;height:auto}
+.sc .viz{min-width:604px}
+.ranker{display:grid;grid-template-columns:1fr auto;gap:10px 1em;align-items:center;font-size:.88em;color:#2a4c46;padding:1em;background:#f1f6f3;margin:-.95em 0 1.6em}
+.ranker input{width:100%;margin:0;cursor:pointer}
+.ranker output{text-align:right;color:var(--sea);font-weight:600}
+.ranker div{display:flex;gap:.6em}
+.ranker button{font-size:14px;color:var(--sea);padding:4px 9px;border:1px solid #adcbc1;border-radius:4px;background:#fffefa}
+
+details{margin:1em 0 1.2em;border-block:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--sea);cursor:pointer;gap:1em;font-size:.94em;font-weight:600;line-height:1.6;padding:1em 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";font-weight:400;font-size:1.18em}
+details[open]>summary:after{content:"−"}
+.month .sc{max-height:512px}
+.month table th{position:sticky;top:0;z-index:2}
+.month table th:first-child{z-index:3}
+.csvlink{display:inline-flex;gap:.55em;align-items:center;margin:0 0 1em;font-size:.83em}
+.csvlink svg{width:17px}
+.reader-foot{border-top:1px solid #b5c6be;padding:22px 0 44px;gap:1em;color:#556e65;font-size:14px}
+
+dialog{color:var(--ink);background:var(--paper);border:1px solid #ccd9d2;padding:0;width:min(590px,93vw);max-height:80vh;overscroll-behavior:contain;box-shadow:0 20px 80px #16353226;border-radius:8px;scrollbar-width:thin}
+dialog::backdrop{background:#0c262755}
+body:has(dialog[open]){overflow:hidden}
+.groupnav{background:var(--paper);padding:1em 1.5em;position:sticky;top:0;border-bottom:1px solid var(--line);z-index:3}
+.groupnav div{gap:1.2em}
+.groupnav button{font-size:16px;color:var(--mut)}
+.groupnav button[aria-selected=true]{color:var(--sea);font-weight:700;text-decoration:underline;text-underline-offset:8px}
+.groupnav .close{font-size:25px;line-height:1.2;width:32px;height:32px}
+.links{padding:.7em 1.5em 1.25em}
+.links a{padding:.52em .12em;display:flex;gap:1em;line-height:1.6;font-size:15px;color:#213f3d}
+.links a b{font-size:14px;min-width:42px;flex:none;color:var(--sea);font-weight:500}
+.links a:hover{color:var(--sea)}
+.links a+a{border-top:1px solid #e1eae6}
+
+@media(min-width:1550px){.mast .wrap{padding:50px 0 46px}
+}
+@media(max-width:1110px){.layout{column-gap:5%;grid-template-columns:minmax(0,1fr) 195px}
+.rail a{gap:6px;padding-left:7px}
+.mast .wrap{gap:4%}
+.chart-controls{font-size:11px}
+.date strong{font-size:12.5px;min-width:82px}
+.hint{font-size:11px}
+article{font-size:calc(var(--size) - 1px)}
+}
+
+@media(max-width:920px){.layout{display:block;width:min(745px,88vw)}
+aside{display:none}
+.mast .wrap{max-width:760px;grid-template-columns:1fr;gap:1.6em;padding:32px 0;width:88vw}
+.interact{width:min(100%,540px);justify-self:start}
+.deck{font-size:17px}
+.actions{gap:18px}
+.meta{margin-top:18px}
+h1{font-size:clamp(34px,6vw,48px)}
+.chart-controls{padding-top:6px}
+.chart-controls,.hint{font-size:13px}
+.date strong{font-size:14px;min-width:91px}
+}
+
+@media(max-width:650px){.top .wrap{height:56px}
+.wordmark{letter-spacing:.015em;font-size:15px;gap:7px}
+.wordmark svg{width:28px;height:28px}
+.actions{gap:14px}
+.act{font-size:13px;gap:4px}
+.act svg{width:15px;height:15px}
+.act .txt,.top b.line{display:none}
+.mast .wrap{padding:24px 0 19px;gap:18px;width:90vw}
+.layout{width:90vw}
+.overline{font-size:12px}
+.overline b{font-size:20px}
+h1{font-size:clamp(27px,7.72vw,42px);line-height:1.38}
+.deck{font-size:15px;text-wrap:pretty}
+.meta{font-size:12px;gap:9px;margin-top:14px;letter-spacing:0}
+.chart-controls .date{gap:0}
+.hint{font-size:11.5px}
+.date strong{min-width:87px;font-size:13px}
+.chart-controls{padding-top:7px}
+.date button{height:29px;width:29px}
+article{padding-top:24px;line-height:1.68;font-size:calc(var(--size) - 1px)}
+article p{letter-spacing:0;text-align:left}
+article .open p:first-of-type{font-size:1.03em}
+h2{font-size:1.42em}
+h3{font-size:1.12em}
+.main,.note{padding:.8em .9em}
+.source{display:block;font-size:12px}
+.source span{margin-right:.65em}
+.row{display:grid;grid-template-columns:1fr 1fr}
+.arrow{display:none}
+.cap{gap:.55em}
+.sc table{font-size:.815em}
+.sc table td,.sc table th{padding:.47em .68em}
+td:first-child,th:first-child{max-width:39vw;white-space:normal;overflow-wrap:anywhere}
+.math img{max-width:126vw;max-height:88px}
+.ranker{padding:.8em;font-size:.83em;gap:.7em}
+.ranker button{padding:3px 7px}
+.ranker div{justify-content:end}
+.reader-foot{padding:16px 0 30px;font-size:12.5px}
+.groupnav,.links{padding-inline:1em}
+.links a{font-size:14px}
+.source a{display:inline}
+.section-no{font-size:13px}
+section{padding-bottom:1.35em}
+[id]{scroll-margin-top:74px}
+}
+
+@media(max-width:355px){.wordmark{font-size:14px}
+.act svg{display:none}
+.hint{font-size:10px}
+.actions{gap:10px}
+.meta{gap:6px}
+.ranker{font-size:13px}
+}
+
+@media print{.top,.interact,aside,dialog,.skip,.ranker,.reader-foot{display:none!important}
+.mast .wrap,.layout{display:block;width:100%;max-width:none}
+.mast .wrap{padding:12px 0}
+.mast h1{font-size:25pt}
+.sc{overflow:visible}
+.sc table{font-size:8pt}
+article{font-size:10.8pt}
+.math,.sc,.cap,h2,h3{break-inside:avoid}
+.cap,h2,h3{break-after:avoid}
+th,td{padding:.25em .4em}
+table{white-space:normal}
+section{break-inside:auto}
+.sc .viz{min-width:0}
+*{print-color-adjust:exact}
+}
+
+.top{background:var(--paper)}
+.deck{text-wrap:balance}
+.article .sc{overscroll-behavior-x:contain}
+.sc[data-can-scroll]{background:linear-gradient(to left,#e7eeea,#fffefa);border-right:1px solid #c0d3ce}
+.cap[data-scroll]::after{content:"左右滑动";flex:none;white-space:nowrap;color:#59766c;font-size:12px;font-weight:400;margin-left:auto;align-self:center}
+
+@media(max-width:650px){.open strong{white-space:nowrap}
+article .sc table th:first-child,article .sc table td:first-child{min-width:5.4em;max-width:34vw}
+article .sc[data-can-scroll] table th:first-child,article .sc[data-can-scroll] table td:first-child{box-shadow:3px 0 4px -3px #0b342c4d}
+article .sc:not(.month .sc) table{font-size:.81em}
+.links a{gap:.4em}
+.cap{flex-wrap:wrap;column-gap:.58em;row-gap:0}
+.cap span{flex:1}
+.cap[data-scroll]::after{width:100%;text-align:right}
+.source a{text-decoration:underline;text-underline-offset:3px}
+.deck{text-wrap:balance}
+.open p:first-of-type{font-size:1.02em}
+}
+
+.tree{margin:1.4em 0 .6em;background:#fffefa;line-height:1.6;border:1px solid #bfd2c9;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;color:#173f38;font-size:15px}
+.treeopen{overflow:hidden}
+.tree.big{position:fixed;inset:0;z-index:100;background:#fffefa;margin:0;padding:0 max(0px,calc(50vw - 800px));border-radius:0;border:none}
+.tree button{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}
+.gbar,.geneTitle,.gplay,.legend,.gbar div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.geneTitle,.gbar,.gplay,.legend,.explain,.gfoot{padding:10px 16px}
+.geneTitle b{font-size:18px}
+.geneTitle span,.gfoot,.legend{font-size:13px;color:#52716b}
+.geneTitle button{margin-left:auto;color:var(--sea)}
+.gbar,.gplay{justify-content:space-between;background:#edf4ef}
+.gbar select{background:transparent;color:var(--navy);border:0;font:inherit;font-weight:600;max-width:100%;cursor:pointer}
+.gbar div{gap:6px}
+.gbar button{border:1px solid #c4d7cd;border-radius:5px;min-width:34px;background:#fffefa;padding:1px 8px}
+.gbar #here{background:#005f50;color:white;margin-left:4px}
+.gplay input{flex:1;min-width:60px;cursor:pointer;padding:0;margin:0}
+.gplay output{font-size:13px;min-width:46px;text-align:right}
+.space{height:435px;min-height:160px;flex:1 1 auto;cursor:grab;touch-action:none;overflow:hidden;background:radial-gradient(circle,#dde6e2 .85px,transparent 1px) 0 0/16px 16px,#f9fbf8}
+.space:active{cursor:grabbing}
+.space svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.n{cursor:pointer}
+.n rect{fill:#f2f7fa;stroke:#8ba7b4;stroke-width:1.4}
+.n.spine rect{fill:#e2f1e8;stroke:#529c84}
+.n.planbox rect{fill:#f6f2fe;stroke:#9b80c3;stroke-dasharray:6 3}
+.n.review rect{fill:#fff3dc;stroke:#d89655}
+.n.current rect{fill:#006453;stroke:#035146;stroke-width:2}
+.n text{fill:#1d3739;font:600 18px var(--sans);pointer-events:none}
+.n .sub{font-size:15.5px;font-weight:400}
+.n.current text{fill:white}
+.n.current .sub{font-size:15px}
+.n.current rect.tag{fill:#f9da88;stroke:#fffefa}
+.n.current text.tagtext{fill:#18453c;font-weight:700}
+.n.chosen rect:first-of-type,.n:hover rect:first-of-type,.n:focus-visible rect:first-of-type{stroke:#d89224;stroke-width:4px}
+.wire{fill:none;stroke:#6c948b;stroke-width:2.3}
+.wire.now{stroke:#006653;stroke-width:3.2}
+.wire.cross{stroke-dasharray:6 5}
+.tagstage{fill:#006653;font:700 20px var(--sans)}
+.gsub{font-size:15px;fill:#405d57}
+.legend span:before{content:'';display:inline-block;width:10px;height:10px;background:#93cfb5;border-radius:2px;margin-right:5px}
+.legend span:nth-child(2):before{background:#adc8d9}
+.legend span:nth-child(3):before{background:#ecc07e}
+.legend span:nth-child(4):before{background:#b799df}
+.legend span:nth-child(5):before{background:#006453}
+.explain{padding-block:6px;line-height:1.6}
+.explain p{font-size:14px;line-height:1.6;margin:.22em 0;text-align:left;letter-spacing:0}
+.explain a{font-size:14px;font-weight:600}
+.gfoot{padding-top:4px}
+.timeline{display:flex;gap:7px;flex-wrap:wrap;margin:1em 0 1.4em}
+.timeline a{flex:1;min-width:78px;line-height:1.6;font-size:14px;color:#1e403a;border-top:2px solid #529681;padding:6px 0}
+.timeline b{display:block;color:var(--sea);font-size:14px}
+article .leadTitle{color:#076650;font-size:15px;letter-spacing:.14em;margin:0 0 .8em;font-weight:bold}
+.subsection .partTitle{font-size:1.4em;line-height:1.5;margin-top:.22em}
+.subsection h4{font-size:1.08em;margin:.95em 0 .4em;color:#23463f}
+.subsection .back{font-size:13px;color:#42776b;display:inline-block;margin-bottom:6px}
+
+@media(max-width:630px){.space{height:391px}
+.gbar,.geneTitle,.gplay,.legend,.explain,.gfoot{padding:7px 10px}
+.gbar select{width:100%;font-size:14px;padding:5px 0}
+.gbar div{justify-content:space-between;width:100%}
+.geneTitle b{font-size:15px}
+.geneTitle span,.gfoot,.legend{font-size:11.5px}
+.tree button{font-size:13px}
+.legend{gap:8px}
+.legend span:before{margin-right:3px}
+.timeline a{min-width:21%;font-size:13px}
+.tree.big .space{min-height:85px;flex-shrink:1}
+.geneTitle{gap:6px}
+.gplay{gap:7px}
+.tree{font-size:14px}
+.tree.big{overflow-y:auto}
+}
+
+@media (max-height:580px){.big .gfoot,.big .legend{display:none}
+.tree.big{overflow-y:auto}
+.big .space{min-height:200px}
+}
+
+
+.plotwrap{display:flex;justify-content:center;padding:20px 12px;background:#f1f5ef;margin-bottom:1.2em}
+.plotwrap figure{width:min(560px,100%)}
+.plotwrap .date button{height:30px;width:30px}
+.plotwrap .date svg{height:16px}
+.plotwrap .hint{font-size:12px}
+
+.remakes{margin:1em 0}
+.remakes table{border-spacing:0;table-layout:fixed;width:100%;font-size:.78em;line-height:1.65}
+.remakes th,.remakes td{padding:.66em .55em;text-align:left;vertical-align:top;white-space:normal;position:static;overflow-wrap:anywhere}
+.remakes th:last-child{width:20%}
+.remakes th:first-child{width:14%}
+.remakes td:first-child{font-weight:bold}
+.remakes td{border-bottom:1px solid #ddd}
+.remakes a{text-underline-offset:.2em}
+.mast h1 span{color:var(--sea)}
+
+@media(max-width:820px){.remakes table,.remakes tbody{display:block}
+.remakes thead{display:none}
+.remakes tr{display:block;border-top:2px solid var(--sea);padding-bottom:12px}
+.remakes td,.remakes td:first-child{display:flex;gap:10px;width:100%;max-width:none;font-size:14px;padding:6px 9px}
+.remakes tr td:first-child{font-size:16px;background:#edf5ef}
+.remakes td:not(:first-child):before{content:attr(data-key);flex:0 0 6.3em;font-weight:600;color:#415d58}
+.plotwrap .chart-controls{flex-wrap:wrap}
+.plotwrap .hint{font-size:11px}
+}
+
+
+.gloss dl{margin:0}
+.gloss dt{font-weight:700;color:#006453;margin-top:1em}
+.gloss dd{margin:5px 0 1em;font-size:15px;line-height:1.8}
+.top .actions{gap:18px}
+.tree .current .key{font-size:17px}
+.tree .current .sub{font-size:14.5px}
+.n{outline:0}
+
+@media(max-width:500px){.top .actions{gap:12px}
+.top .act svg{display:none}
+.groupnav div{gap:12px}
+.groupnav button{font-size:14px}
+}
+
+@media(max-width:360px){.top .actions{gap:9px}
+.top .wordmark{font-size:13px}
+.top .wordmark svg{width:21px}
+.uifont{font-size:14px}
+}
+
+@media(prefers-reduced-motion:no-preference){.space.arrived .current{animation:arrive .42s both}
+@keyframes arrive{from{opacity:0}
+to{opacity:1}
+}
+}
+
+.overline{flex-wrap:wrap;gap:8px 12px;line-height:1.45;letter-spacing:.035em}
+.when{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;letter-spacing:0;font-weight:500;font-size:14px}
+.when strong{font-weight:700;letter-spacing:.06em}
+.when .interval{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.when{font-size:13px;gap:2px 7px}.overline{gap:7px}.overline i{width:21px}}
+@media(max-width:360px){.when{font-size:12px}.overline i{display:none}}
+
+.mast h1{font-size:clamp(34px,3.3vw,50px);text-wrap:balance}
+.mast .wrap.single{display:block}.mast .single .deck{max-width:45em}
+.bars{color:#173e38;font-size:15px;line-height:1.55;padding:1em 0}
+.bars figcaption{font-weight:bold;margin-bottom:.9em}
+.bars .barline{display:grid;grid-template-columns:28% 1fr auto;align-items:center;gap:12px;margin:.62em 0}
+.barchannel{position:relative;height:14px;background:#e2e9e4}
+.barchannel i,.barchannel b{display:block;position:absolute;height:100%}
+.barchannel b{width:1px;background:#92a89e}
+.bars small{font-size:13px;margin-bottom:0}
+.n.current text.tagtext{font-size:14px}.space.arrived .current{animation-delay:var(--delay,0s)}
+.math code{font:1.08em Georgia,serif;white-space:nowrap;margin:auto}
+h4{line-height:1.52}
+@media(max-width:650px){.mast h1{font-size:clamp(26px,7.6vw,38px)}.bars{font-size:14px;padding:.4em 0}.bars .barline{gap:7px}}
+
+.math img{height:auto;max-width:none;max-height:none}
+
+/* 密排长文 */
+@media screen {
+:root{--size:16px;--paper:#f8f9f4;--ink:#182f28;--sea:#076043;--mut:#586f64;--line:#d4ded5;--black:#132e24;--ochre:#97712d;--nums:"Times New Roman",serif;--serif:"Noto Serif SC","Songti SC",STSong,SimSun,serif}
+body{line-height:1.56}.wrap{max-width:1080px}
+.top{background:var(--paper)}.top .wrap{height:55px}.top .act{font-size:13px}.wordmark{font-size:16px}.wordmark svg{width:29px;height:29px}
+.mast{background:linear-gradient(110deg,#f5f6ec,#eef4ee);border-color:var(--line)}
+.mast .wrap{grid-template-columns:minmax(0,1fr) minmax(315px,36%);padding:25px 0 21px;gap:5%}
+.mast .overline{color:var(--mut);gap:9px}.overline b{font-size:19px;color:var(--ochre)}.overline i{width:22px}.when{font-size:13px;gap:8px}.when strong{font-weight:500}
+.mast h1{font-size:clamp(29px,2.85vw,38px);font-weight:600;letter-spacing:0;line-height:1.32;margin:.35em 0;color:var(--black)}
+.mast h1 br{display:none}.mast .deck{font-size:15px;line-height:1.5;letter-spacing:0;color:var(--mut)}
+.meta{margin-top:16px;font-size:12.5px;color:var(--mut)}.chart-controls{font-size:12px;padding-top:7px}
+.layout{max-width:1050px;grid-template-columns:minmax(0,740px) minmax(184px,222px);column-gap:7%}
+article{font-size:var(--size);line-height:1.58;padding:25px 0 35px}
+article p{margin:0 0 .52em;letter-spacing:0}
+article .open p:first-of-type{font-size:1.045em;line-height:1.55;font-weight:500}
+article .leadTitle{font-size:14px;letter-spacing:.07em;margin-bottom:.48em}
+article .section-no{font-size:12.5px;margin-bottom:7px}
+.section-no b{font-size:19px;color:var(--ochre)}
+section{padding-bottom:1.2em}section+section{padding-top:1.18em}section.chapter{padding-top:1.4em}
+h2{font-size:1.37em;line-height:1.4;margin:0 0 .48em}h3{font-size:1.11em;margin:1em 0 .39em;line-height:1.48}
+.subsection .partTitle{font-size:1.23em;line-height:1.4}.subsection h4{font-size:1.04em;margin:.9em 0 .32em}
+small{font-size:max(13px,.81em);line-height:1.53;margin:.36em 0 .75em}
+.main,.note{font-size:.96em;line-height:1.57;padding:.7em .95em;margin:.9em 0 .56em}
+.sc table,.remakes table{font-size:max(13px,.85em);line-height:1.5}
+.remakes td,.remakes th{padding:.55em .48em}.cap{margin:1.12em 0 .4em;font-size:.94em;line-height:1.45}
+.sc{margin:.4em 0 .68em}.math{margin:.65em 0 .75em;padding:6px 1px}
+.row{margin:.4em 0 1em}.block{padding:.67em .3em;font-size:max(13px,.82em)}
+aside{padding-top:27px;top:55px}.side-title{margin-bottom:6px;padding-bottom:10px}
+.rail a{font-size:13.5px;line-height:1.45;padding-block:5px}.sidefoot{padding-top:11px;margin-top:11px}
+[id]{scroll-margin-top:74px}.gloss dd{line-height:1.6;margin:4px 0 .85em}.gloss dt{margin-top:.8em}
+@media(max-width:1050px){.mast h1 br{display:block}.layout{column-gap:5%}.mast .wrap{gap:3%}}
+@media(max-width:920px){.mast .wrap,.layout{width:min(740px,90vw);max-width:740px}.layout{display:block}.mast .wrap{grid-template-columns:minmax(0,1fr) minmax(264px,43%)}.mast .chart-controls{flex-wrap:wrap;font-size:11px}.meta{gap:6px;letter-spacing:0}.mast h1{font-size:28px}.top .wrap{height:51px}.when{font-size:12.5px}.when strong{letter-spacing:0}}
+@media(max-width:680px){.mast .wrap{display:block;padding:17px 0 12px}.mast h1{font-size:clamp(22px,6.12vw,28px);line-height:1.36;margin:.36em 0 .25em}.mast h1 br{display:none}.mast .deck{font-size:13.5px}.meta{margin-top:9px;font-size:12px}.mast .interact{margin:14px auto 0;max-width:360px}.mast .chart-controls{padding-top:5px}.mast .overline{gap:6px}.overline i{width:15px}.when{font-size:12px;gap:6px}
+article{font-size:calc(var(--size) - .5px);line-height:1.6;padding:19px 0 32px}article p{margin-bottom:.5em}
+.top .wrap{height:47px}.wordmark{font-size:14px}.wordmark svg{width:23px;height:23px}
+article .open p:first-of-type{font-size:1.02em}.subsection .partTitle{font-size:1.18em}
+h2{font-size:1.26em;text-wrap:pretty}.section-no b{font-size:17px}.tree{margin-top:1em}.source{font-size:12.5px}.sc table td,.sc table th{padding:.45em .58em}
+[id]{scroll-margin-top:62px}}
+@media(max-width:360px){.mast .when{font-size:11.5px}.top .actions{gap:8px}.top .act{font-size:12.5px}.mast h1{font-size:21px}}
+}
+.mast .overline .interval{white-space:normal}
+.mast .wrap.single{display:block}
+.mast .wrap.single h1{max-width:26em}
+.mast .bars{min-width:0}
+.mast .bars .barline{grid-template-columns:minmax(78px,31%) minmax(32px,1fr) auto;font-size:14px;gap:9px}
+.mast .bars .barline strong{font-size:13px}
+.bars .barline strong{font-variant-numeric:tabular-nums}
+#sources .sc table{table-layout:fixed;width:100%;white-space:normal}
+#sources .sc td,#sources .sc th{text-align:left;vertical-align:top;overflow-wrap:anywhere}
+#sources tr>*:first-child{width:23%}
+#sources tr>*:nth-child(2):not(:last-child){width:32%;font-variant-numeric:tabular-nums}
+#sources .sc td:nth-child(2):not(:last-child){font-size:12.5px}
+.math code{font:1.05em/1.6 "Times New Roman","SimSun",serif}
+#article .sc:not(#sources .sc) td{max-width:28em;white-space:normal;overflow-wrap:break-word;min-width:6em}
+#article .sc:not(#sources .sc) th{max-width:22em;white-space:normal;min-width:6em}
+@media(max-width:600px){#sources .sc table{min-width:490px}#sources .sc:first-of-type table{min-width:100%}
+.mast .bars .barline{font-size:13px}.mast .overline{flex-wrap:wrap}
+#sources tr>*:first-child{width:22%}
+article .rail a{gap:5px}.sc .viz{min-width:490px}}
+
+/* Offline mathematical notes and model specifications. */
+.math.typeset{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:12px 14px;font-size:1.11em;scrollbar-width:thin}
+.typeset math{display:block;width:max-content;max-width:none;margin:auto;white-space:nowrap;overflow-wrap:normal;font-family:"Cambria Math","STIX Two Math",math}
+article details.proof{border:1px solid var(--line);border-radius:5px;margin:12px 0;padding:0;background:transparent}
+article .proof>summary{padding:10px 14px;color:var(--sea);font:600 14px/1.6 var(--sans,sans-serif);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.proof>summary::-webkit-details-marker{display:none}
+.proof>summary:after{content:"展开  ＋";font-weight:400;font-size:12px;flex:none}
+.proof[open]>summary:after{content:"收起  −"}
+.proof-body{padding:0 14px 12px;min-width:0}
+.proof-body .sc{max-width:100%}
+@media print{details.proof:not([open])>.proof-body{display:block}}
+.brand-link{display:flex;gap:8px;align-items:center;font:27px/1 var(--nums);letter-spacing:-.04em;color:var(--black)}
+.brand-link:hover{text-decoration:none}.brand-link svg{height:32px;width:32px;color:var(--sea)}
+.top .wrap{height:62px;max-width:1080px}.top .actions{gap:18px}.top .act:not(.article-back){color:var(--mut)}
+.top .act[aria-pressed=true]{color:var(--sea)}.mast{background:none;border-bottom-color:var(--line)}.mast .meta{letter-spacing:0}
+.mast h1{font-size:clamp(28px,2.5vw,36px);font-family:var(--serif)}.mast h1 span{color:inherit}
+.mast .overline{color:var(--mut)}.mast .overline b{font-weight:500}
+.mast .deck{font:16px/1.65 var(--serif);color:var(--mut)}
+.goBack{font-size:13px;color:var(--sea);display:inline-block}
+.partname{display:block;font:600 17px/1.45 var(--serif);margin:6px 0 15px;letter-spacing:.01em;color:var(--ink)}
+.side-title{letter-spacing:.04em;font-weight:500;font-size:13px;color:var(--mut)}
+.rail a{padding-left:9px}.rail b{font:italic 14px var(--nums);color:var(--ochre)}
+#studyMark{margin-left:auto;display:flex;align-items:center;justify-content:center;width:28px;height:28px;transition:color .15s;color:var(--mut)}
+#studyMark svg{fill:none;stroke:currentColor;stroke-width:1.55;width:17px;height:17px}
+#studyMark[aria-pressed=true] svg{fill:#b1774f;color:#b1774f}
+.crumb{font-size:13px;color:var(--mut)}
+/* 主导航在左侧，保持原始正文与内部跳转。 */
+@media(min-width:921px){
+.layout{max-width:1080px;grid-template-columns:minmax(167px,218px) minmax(0,780px);column-gap:7.3%}
+.layout article{grid-column:2;grid-row:1}.layout aside{grid-column:1;grid-row:1;top:62px}
+.layout aside,.layout article{padding-top:27px}
+}
+@media(max-width:920px){.top .actions{gap:12px}.top .wrap{height:54px}.mast h1{font-size:28px}.mast .deck{font-size:15px}}
+@media(max-width:680px){.top .wrap{height:49px}.top .actions{gap:12px}.brand-link{font-size:22px;gap:5px}.brand-link svg{height:24px;width:24px}
+.top .article-back,.top b.line{display:none}.mast h1{font-size:clamp(21px,6.4vw,28px)}.mast .deck{font-size:14px}
+.mast .meta{font-size:12px}.mast .overline{gap:5px}.mast .when{gap:5px}.top .act:not(.article-back){font-size:12.5px}}
+@media(max-width:450px){.top .actions{gap:11px}.top .act#night svg{display:block}.top .act#night{width:20px}}
+@media(max-width:360px){.brand-link{font-size:19px}.top .actions{gap:8px}.mast .overline{gap:4px}#studyMark{width:21px}.mast .when{font-size:11px}}
+:root[data-night]{color-scheme:dark;--paper:#061d18;--black:#e4ede0;--ink:#e4ede0;--sea:#85d7a6;--mut:#adc3b5;--line:#28463b;--ochre:#d9bc78;--navy:#244939}
+[data-night] :is(.side-title,.links a,.rail a,.section-no,.section-no b,.cap,h2,h3,h4,.partTitle,.back,article .leadTitle,.gloss dt,.meta,summary,.source,.source span){color:var(--mut)}
+[data-night] :is(h2,h3,h4,.partTitle,.links a,.cap){color:var(--ink)}
+[data-night] :is(.gloss dt,.rail a[aria-current],article .leadTitle,.cap b,.links a b,.section-no b,.groupnav button[aria-selected=true]){color:var(--sea)}
+[data-night] .rail a[aria-current]{background:linear-gradient(90deg,#193e31,transparent)}
+[data-night] :is(td,.remakes tr td:first-child){background:#0c2a22;color:var(--ink)}
+[data-night] tr:nth-child(even) td{background:#103229}
+[data-night] tr.em td,[data-night] tr:hover td{background:#20513d;color:#f3f5e9}
+[data-night] :is(td,th,summary,.side-title,.source,dialog,.groupnav,.links a+a,.sc table,.remakes td,.remakes th,.sidefoot){border-color:var(--line)}
+[data-night] .remakes td:before,[data-night] .cap[data-scroll]:after,[data-night] small{color:var(--mut)}
+[data-night] .mast .viz text:not([fill="#006956"]):not([fill="#ae5631"]){fill:var(--ink)}
+[data-night] .mast .viz [fill="#006956"]{fill:#74c69e}
+[data-night] .mast .viz [fill="#ae5631"],[data-night] .mast .viz [fill="#a65224"]{fill:#ebaa82}
+[data-night] .mast figcaption{color:var(--mut);border-color:var(--line)}
+[data-night] :is(.math,.sc .viz,.plotwrap,.ranker,.tree,.note,.main,.block){color:#153c32;--black:#143a31;--sea:#076043;--ink:#132e24;--navy:#173c36;--paper:#f8f9f4;background-color:#f2f5ed;color-scheme:light}
+[data-night] .math{background:none;color:var(--mut)}[data-night] .math img{filter:invert(1) hue-rotate(168deg)}
+[data-night] .tree :is(button,select,.gfoot,.legend){color:#183d36}[data-night] .tree #here{color:#fff}
+[data-night] .tree .gbar select{background:#e9f2ec}[data-night] .arrow{color:var(--mut)}
+[data-night] .block{color:var(--ink)}
+[data-night] .ranker button{color:#153c32}
+
+[data-night] .mast .viz text[fill="#006956"]{fill:#92d9b5}
+[data-night] .mast .viz text[fill="#ae5631"]{fill:#ffb598}
+[data-night] .tree{background:#102c25;color:#e1eede;--ink:#e4ede0;--sea:#94d4ad;--paper:#102c25;border-color:#30564b;color-scheme:dark}
+[data-night] .tree :is(.space){background:radial-gradient(circle,#23453b .85px,transparent 1px) 0 0/16px 16px,#0c241e}
+[data-night] .tree :is(.gbar,.gplay,.gbar select,.geneTitle,.legend,.explain,.gfoot){background:#0f3027;color:#ccdcd0}
+[data-night] .tree :is(button,select,.gfoot,.legend,.gbar select,.geneTitle b,.geneTitle span,.explain b,.explain p,.gplay output){color:#cee1d5;border-color:#335849}
+[data-night] .tree button{background:#163b31}
+[data-night] .tree #here{color:white;background:#07644a}
+[data-night] .tree .tagstage,[data-night] .tree .gsub{fill:#b3d6c4}
+[data-night] .tree .n:not(.current) rect{fill:#1a4036}
+[data-night] .tree .n:not(.current) text{fill:#e4ede0}
+[data-night] .tree .n.chosen rect:first-of-type{stroke:#efc375}
+[data-night] .tree .wire.now{stroke:#95ccaa}
+[data-night] .tree .gbar,[data-night] .tree .gplay{background:#13382c}
+[data-night] .tree .gbar select{color:#e3efdf}
+[data-night] .tree select option{color:#e4ede0;background:#0c241e}
+[data-night] .tree .explain a{color:#a7e8c3}
+@media(max-width:680px){.mast .deck{font-family:var(--sans)}}
+
+.neighbors{width:min(90vw,1080px);margin:0 auto 22px;display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.neighbors a{max-width:48%}.neighbors .next{text-align:right;margin-left:auto}.neighbors small{margin:0 0 4px}
+[data-night] .bars{color:var(--ink)}[data-night] .barchannel{background:#344e45}
+[data-night] .math code{color:var(--ink)}[data-night] .bars small{color:var(--mut)}
+[data-night] .ranker{color:#153c32}
+@media(max-width:680px){.mast .overline .when{max-width:calc(100% - 75px)}.mast .overline{row-gap:4px}.mast .interval{white-space:normal}.mast .meta{gap:6px}.mast .overline>span:not(.when){font-size:12px}.neighbors{font-size:14px}}.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(127px,100%),1fr));gap:8px 14px}.timeline a{overflow-wrap:anywhere;font-size:.84em;line-height:1.46}.mast .meta{flex-wrap:wrap}.all-entries{white-space:nowrap}.bars .barline span:first-child{line-height:1.35}.bars small{line-height:1.48}.bars figcaption{line-height:1.48}.bars .barline{margin:7px 0}
+@media(max-width:650px){.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.mast .meta{font-size:12px}.mast .bars .barline{gap:6px}.mast h1{font-size:25px}.mast .deck{font-size:14px}.mast .meta i{max-width:7px}.mast .bars small{font-size:12px}.mast .overline .when{font-size:12.5px}.neighbors small{font-size:12px}}
+.distinction{font-size:14px;line-height:1.55;color:var(--mut);padding:0 0 11px;margin:0;border-bottom:1px solid var(--line)}.primer{margin:15px 0 12px;padding:12px 0;border-block:1px solid var(--line)}.primer summary{cursor:pointer;color:var(--sea);font-size:15px}.mast h1,.bars .barline span:first-child,.partname{text-wrap:pretty}
+@media(max-width:460px){.mast .bars .barline{grid-template-columns:minmax(86px,35%) minmax(26px,1fr) auto}.mast h1{text-wrap:balance}}
+.sisters{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 14px;padding:10px 0 1px;border-top:1px solid var(--line);margin:14px 0 0;font:13px/1.6 var(--sans);color:var(--mut)}
+.sisters a{color:var(--sea)}.sisters b{font:italic 16px var(--nums);margin-right:4px}
+article .math.typeset{font-family:"Cambria Math",math;font-size:1.12em;padding:12px 14px;line-height:1.55;color:var(--ink);border-left:2px solid color-mix(in srgb,var(--sea) 44%,transparent)}
+article .proof>summary[aria-haspopup]:after{content:"打开 ↗";font-size:12px}
+article .proof[open]>summary:after{content:"收起 −"}
+article .proof[data-kind]>summary{background:color-mix(in srgb,var(--sea) 4%,transparent)}
+article .proof[data-kind]:not([open])>summary:after{content:"查看 ↗"}
+article .proof>summary:hover{background:color-mix(in srgb,var(--sea) 7%,transparent)}
+article .model-window{width:min(850px,93vw);max-width:93vw;max-height:82vh;max-height:82dvh;overflow:auto;background:var(--paper);color:var(--ink);scrollbar-width:thin}
+article .model-window::backdrop{background:#071d1994;backdrop-filter:blur(3px)}
+.model-bar,.specs{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.model-bar{position:sticky;top:0;z-index:4;background:var(--paper);padding:15px 20px;border-bottom:1px solid var(--line)}
+article .model-bar h3{font:600 18px/1.42 var(--serif);margin:3px 0;color:var(--ink)}
+.model-bar small{font:12px/1.5 var(--sans);color:var(--mut)}
+.model-bar button,.specs button{font:500 14px/1.5 var(--sans);color:var(--sea);padding:6px 10px;border:1px solid var(--line);border-radius:4px;flex:none;background:var(--paper)}
+article .model-window .proof-body{padding:10px 22px 24px;font:15px/1.63 var(--sans)}
+.model-window .sc,.model-window .math{max-width:100%;overflow:auto}
+.model-window table{font-variant-numeric:tabular-nums}
+.model-window .sc td,.model-window .sc th{white-space:normal;overflow-wrap:anywhere;min-width:76px;max-width:400px}
+.model-window .sc tr>*:first-child{min-width:90px}
+.specs{border-bottom:1px solid var(--line);padding:10px 0;gap:8px;scroll-margin-top:75px}
+.specs select{min-width:0;max-width:100%;flex:1;background:var(--paper);color:var(--sea);font:14px/1.55 var(--sans);padding:7px 4px;border:0;text-overflow:ellipsis}
+.spec-link{white-space:nowrap;color:var(--sea)}.specs button:hover,.model-bar button:hover{border-color:var(--sea)}
+.lab{--green:var(--sea);--gold:#a06817;--sub:var(--mut);--hair:var(--line);padding:15px 20px;border:1px solid var(--line);background:color-mix(in srgb,var(--sea) 4%,var(--paper));border-radius:5px;margin:16px 0}
+[data-night] .lab{--gold:#ebc377}
+.lab .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font:14px/1.58 var(--sans)}
+.lab .row b{color:var(--green)}.lab input[type=range]{accent-color:var(--sea);width:100%;margin:13px 0}.lab svg{width:100%;display:block;color:var(--sub);font-size:17px}
+.lab button{color:var(--green);font-size:13px;border-bottom:1px solid var(--line);padding:2px}
+.lab strong{color:var(--gold);font:600 18px var(--nums)}.lab .status{color:var(--gold)}
+.lab .squares{display:grid;gap:3px;margin:14px 0}
+.lab .squares i{aspect-ratio:1;background:var(--sea);opacity:.16}
+.lab .squares i.extreme{background:var(--gold);opacity:1}
+.lab .small{color:var(--mut);font-size:13px}.lab svg text{font-size:16px}
+@media(max-width:680px){
+ article .model-window .proof-body{padding:9px 12px 16px;font-size:14px}.model-bar{padding:9px 12px;gap:8px}
+ article .model-bar h3{font-size:16px}.model-bar button,.specs button{padding:5px 8px;font-size:13px}
+ .lab{padding:12px}.lab .row{font-size:13px}
+ .mast .overline b{white-space:nowrap}.mast .overline:has(b) .when{max-width:calc(100% - 92px)}
+ .overline b{font-size:17px}
+ .math.typeset math{font-size:1em}
+}
+
+#lab{scroll-margin-top:100px}
+.model-window .sc[data-can-scroll]{padding-bottom:5px}
+.model-window .cap[data-scroll]:after{content:"　左右滑动 ↔";font:12px/1.6 var(--sans);color:var(--mut);white-space:nowrap}
+html:has(dialog.model-window[open]){overflow:hidden;scrollbar-gutter:stable}
+.specs{margin-bottom:12px}
+.tool-strip{display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;font:13px/1.6 var(--sans);padding:0 0 10px;margin:0 0 13px;border-bottom:1px solid var(--line)}.tool-strip a{color:var(--sea)}.tool-strip b{font-weight:500;color:var(--mut)}.model-bar .math-return{font-size:12.5px;color:var(--sea);display:block;line-height:1.3;margin-top:4px;overflow-wrap:anywhere}.section-tools{display:none}:target>.section-tools{display:flex;flex-wrap:wrap;gap:1px 13px;align-items:baseline;font:13px/1.55 var(--sans);margin:6px 0 11px}.section-tools a{color:var(--sea)}.section-tools b{color:var(--mut);font-weight:500}</style><script>try{if(localStorage.getItem('viridis.night')==='1')document.documentElement.dataset.night=''}catch{}</script></head>
+<body id="top"><a class="skip" href="#article">跳到正文</a><header class="top"><div class="wrap"><a class="brand-link" href="../index.html"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true"><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(0)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(20)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(40)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(60)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(80)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(100)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(120)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(140)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(160)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(180)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(200)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(220)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(240)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(260)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(280)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(300)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(320)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(340)"/></svg><span>Viridis</span></a><nav class="actions" aria-label="阅读工具"><a class="act article-back" href="../research.html#column/industry-rotation/D">← 返回D 卷</a><button class="act" id="size" aria-pressed="false" aria-label="放大字号" title="放大字号"><span class="uifont">A<i>＋</i></span><span class="txt">字号</span></button><b class="line"></b><button class="act" data-tab="terms" aria-haspopup="dialog">用语</button><button class="act" data-tab="charts" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 4V20H21M7 15l4-6 4 3 5-8"/></svg>图表</button><button class="act" data-tab="toc" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M4 5H20M4 12H20M4 19H16"/></svg>目录</button><button id="night" class="act" aria-label="深色模式"></button></nav></div><div class="track"><div id="bar"></div></div></header>
+
+<main><header class="mast"><div class="wrap "><div>
+<div class="overline"><b>D4.1</b><i></i><span class="when"><strong>研究时间</strong><span class="interval"><time datetime="2026-10-01">2026 年 10 月 1 日</time></span></span><button id="studyMark" title="夹入书签" aria-label="夹入书签" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4Z"/></svg></button></div>
+<h1>知道噪声协方差，动态样条仍只在突变场景胜过静态均值</h1><p class="deck">模拟里把噪声参数交给模型，八种场景的端点误差都下降了。换成最简单的静态估计来比，七种场景仍然落后。两次比较中，变的是对手，也变了我们对降噪作用的判断。</p>
+<div class="meta"><a class="signature" href="../index.html">作者</a><i></i><a class="all-entries" href="../industry-rotation.html#D4.1">总目</a><i></i><a class="crumb" href="../research.html#column/industry-rotation/D">行业轮动　/　D 卷</a><i></i><a href="#tree">查看研究谱系 ↓</a></div></div><figure class="bars"><figcaption>同一批混合持续噪声下，四种方法恢复当月效力的误差</figcaption><div class="barline"><span>估计方差 N1</span><span class="barchannel"><i style="left:0%;width:100%;background:#006453"></i><b style="left:0%"></b></span><strong>0.015200990054046057</strong></div><div class="barline"><span>估计相关 N2</span><span class="barchannel"><i style="left:0%;width:90.3147%;background:#006453"></i><b style="left:0%"></b></span><strong>0.01372873340123032</strong></div><div class="barline"><span>已知协方差</span><span class="barchannel"><i style="left:0%;width:51.9665%;background:#006453"></i><b style="left:0%"></b></span><strong>0.007899428907629064</strong></div><div class="barline"><span>静态稳健均值</span><span class="barchannel"><i style="left:0%;width:38.0578%;background:#006453"></i><b style="left:0%"></b></span><strong>0.005785159022797018</strong></div><small>HC06B 模拟 S6，509 个共同有效窗口。最新有效月的效力均方误差，单位为排名相关系数的平方，越低越好。先在每个端点内对身份等权，再对四个端点和八块面板依次等权。</small></figure></div></header>
+<div class="wrap layout"><article id="article"><section id="recap" class="open"><nav class="tool-strip" aria-label="相关数学工具"><b>数学工具</b><a href="math-whitening.html">Gaussian Whitening and Marginal Likelihood ↗</a><a href="../mathematical-methods.html?study=D4.1">全部 1 项 ↗</a></nav><div class="leadTitle">上文提要</div><p>每月先从行业收益中扣掉九项既定风险暴露可以线性解释的部分，再看余下收益与某条因子分数的排名相关。这个无量纲的月度评分记为 RFULL。因子这一次排对了多少可以直接数，能反复排对的那部分能力要靠估计。</p><p>D4 用过去五年的评分拟合平滑曲线，沿末端切线再看六个月。曲线比直线略准，仍输给只估一个水平的静态稳健均值。这一篇退回切线的起点。假如最后几个月恰好受到同一阵冲击，曲线末端本身就可能被抬高。</p><div class="tree" id="tree"><div class="geneTitle"><b>研究谱系</b><span>截至本篇 · 74 个节点</span><button id="pop" aria-label="展开谱系" aria-pressed="false">全屏查看 ⤢</button></div>
+ <div class="gbar"><select id="stages" aria-label="选择研究阶段"><option value="1">1　行业因子与市场状态</option><option value="2">2　财报何时可见</option><option value="3">3　行业内选股与交易</option><option value="4">4　风险配置设想 · 计划</option><option value="5">5　自动搜索因子公式</option><option value="6">6　从筛选因子到持仓</option></select><div><button id="minus" aria-label="缩小谱系">−</button><button id="reset" title="适合宽度" aria-label="重置缩放">100%</button><button id="plus" aria-label="放大谱系">＋</button><button id="here">定位 D4.1</button></div></div>
+ <div class="space" id="space" role="region" aria-label="可拖动的研究树。方向键平移，加减键缩放，按 Home 或 End 定位到开头或本篇。" tabindex="0"><svg id="forest" xmlns="http://www.w3.org/2000/svg" aria-label="从研究起点到本篇的谱系"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6c948b"/></marker></defs><g id="world"></g></svg></div>
+ <div class="gplay"><button id="play">▶ 从头播放</button><input id="grow" type="range" min="1" max="55" aria-label="谱系生长进度"><output id="step"></output></div><div class="legend"><span>主线</span><span>方法</span><span>局限</span><span>计划</span><span>本篇 D4.1</span></div>
+ <div class="explain"><b id="nTitle">本篇位置</b><p id="nText"></p><a id="inside" href="#article">读这一段 →</a></div><div class="gfoot">拖动画布，双指或 Ctrl ＋ 滚轮缩放。点节点看说明，虚线表示跨阶段联系。</div></div><small>本篇从「生命周期」展开。末端的深绿色节点标出本次方法实验，点击可直达推导。原图按研究依赖展开，实际日期见下方记录。</small><nav class="timeline" aria-label="研究时间线"><a href="#c3"><b>10 月 1 日 10:54</b>校准曲线先验时中止</a><a href="#c4"><b>11:07</b>恢复冻结结果，完成模拟评分</a><a href="#c4"><b>11:11</b>核对两年历史前推</a><a href="#r1"><b>20:25</b>固定模拟，只交出真实方差</a><a href="#r2"><b>同轮</b>恢复正确的时间相关</a><a href="#r3"><b>同轮</b>拆开端点偏差与采样方差</a></nav><div class="sisters" aria-label="相连的手札"><strong>同组手札</strong><a href="industry-rotation-d4.html"><b>D4</b> 给因子再留六个月，预测斜率反而拖累了判断 ↗</a></div></section><section id="c1" class="chapter"><div class="section-no"><b>01</b><i></i>研究动机</div><h2>同一阵冲击可以连续记上两笔</h2><p>假定真实效力不变，连续两个月的评分误差方差同为 v，相关系数为 ρ。只用两个月的平均分估计效力，展开方差便能看出，第二个月究竟多给了多少信息。</p><div class="math typeset" tabindex="0" data-tex="\mathrm{Var}\left(\frac{y_1+y_2}{2}\right)=\frac{v+v+2\rho v}{4}=\frac{1+\rho}{2}v"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>&#x0002B;</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0003D;</mo><mfrac><mrow><mi>v</mi><mo>&#x0002B;</mo><mi>v</mi><mo>&#x0002B;</mo><mn>2</mn><mi>&#x003C1;</mi><mi>v</mi></mrow><mrow><mn>4</mn></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003C1;</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mi>v</mi></mrow></math></div><p>独立时剩下 0.5v。若 ρ 为 0.6，平均后还剩 0.8v，相当于仅有 1.25 个同精度的独立观察。这是两个月的教学计算。实际实验用 60 个日历月，允许效力变化，既要问估计中心能否更准，也要核对模型给出的区间是否过窄。</p><p>前一轮用得分序列的时间相关修正拟合后的不确定性。这一轮把相关写进拟合过程，让相邻的两笔相似证据在曲线成形之前就改变权重。</p></section><section id="c2" class="chapter"><div class="section-no"><b>02</b><i></i>第一次推导</div><h2>先把曲线积分掉，再估计噪声有多大</h2><nav class="section-tools" aria-label="本节对应的数学证明"><b>查看证明</b><a href="math-whitening.html#proof">Gaussian Whitening and Marginal Likelihood ↗</a></nav><p>取截至决策月已经实现且可见的 n 个月，评分列向量记作 y。B 是 n 行八列的三次样条基矩阵，时间以最新有效月 T 为原点。令 β 为八个随机系数，K 管曲线可如何弯曲，R 管 n 次观测如何一起偏移。工作模型假定两者独立，均值取零。程序直接使用已定方向的原评分，不扣窗口均值，否则待估的长期水平也会被扣去。</p><div class="math typeset" tabindex="0" data-tex="y=B\beta+\varepsilon,\quad \beta\sim N(0,K),\quad\varepsilon\sim N(0,R)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>B</mi><mi>&#x003B2;</mi><mo>&#x0002B;</mo><mi>&#x003B5;</mi><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x003B2;</mi><mi>&#x0007E;</mi><mi>N</mi><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mi>K</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x003B5;</mi><mi>&#x0007E;</mi><mi>N</mi><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mi>R</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div><p>给定 β 时，残差按 R 衡量。把条件密度乘上系数先验，略去与 β 无关的归一化系数，负二倍对数中留下两个二次型。令 P 为后验精度矩阵，u 为数据提供的线性项。</p><div class="math typeset" tabindex="0" data-tex="P=K^{-1}+B^\top R^{-1}B,\qquad u=B^\top R^{-1}y"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo>&#x0003D;</mo><msup><mi>K</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo>&#x0002B;</mo><msup><mi>B</mi><mo>&#x022A4;</mo></msup><msup><mi>R</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>B</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>u</mi><mo>&#x0003D;</mo><msup><mi>B</mi><mo>&#x022A4;</mo></msup><msup><mi>R</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>y</mi></mrow></math></div><div class="math typeset" tabindex="0" data-tex="Q=(y-B\beta)^\top R^{-1}(y-B\beta)+\beta^\top K^{-1}\beta"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>Q</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo>&#x02212;</mo><mi>B</mi><mi>&#x003B2;</mi><msup><mo stretchy="false">&#x00029;</mo><mo>&#x022A4;</mo></msup><msup><mi>R</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo>&#x02212;</mo><mi>B</mi><mi>&#x003B2;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msup><mi>&#x003B2;</mi><mo>&#x022A4;</mo></msup><msup><mi>K</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>&#x003B2;</mi></mrow></math></div><div class="math typeset" tabindex="0" data-tex="Q=(\beta-m)^\top P(\beta-m)+y^\top R^{-1}y-u^\top m,\quad Pm=u"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>Q</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003B2;</mi><mo>&#x02212;</mo><mi>m</mi><msup><mo stretchy="false">&#x00029;</mo><mo>&#x022A4;</mo></msup><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B2;</mi><mo>&#x02212;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msup><mi>y</mi><mo>&#x022A4;</mo></msup><msup><mi>R</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>y</mi><mo>&#x02212;</mo><msup><mi>u</mi><mo>&#x022A4;</mo></msup><mi>m</mi><mo>&#x0002C;</mo><mspace width="1em" /><mi>P</mi><mi>m</mi><mo>&#x0003D;</mo><mi>u</mi></mrow></math></div><p>解这一组八维方程就得到后验均值 m。把最新有效月的基函数值记作列向量 b，端点中心为 bᵀm，条件后验方差为 bᵀP⁻¹b。接着把配方后的第一项放回指数，对所有 β 积分。积分贡献的体积随 P 改变，估计噪声时不能扔掉。</p><div class="math typeset" tabindex="0" data-tex="\int_{\mathbb{R}^{8}}e^{-(\beta-m)^\top P(\beta-m)/2}\,d\beta=(2\pi)^4|P|^{-1/2}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>&#x0222B;</mo><mrow><msup><mi>&#x0211D;</mi><mrow><mn>8</mn></mrow></msup></mrow></msub><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003B2;</mi><mo>&#x02212;</mo><mi>m</mi><msup><mo stretchy="false">&#x00029;</mo><mo>&#x022A4;</mo></msup><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B2;</mi><mo>&#x02212;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></msup><mspace width="0.167em" /><mi>d</mi><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>&#x003C0;</mi><msup><mo stretchy="false">&#x00029;</mo><mn>4</mn></msup><mo stretchy="false">&#x0007C;</mo><mi>P</mi><msup><mo stretchy="false">&#x0007C;</mo><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow></math></div><div class="math typeset" tabindex="0" data-tex="C=BKB^\top+R,\qquad |C|=|R||K||P|"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo>&#x0003D;</mo><mi>B</mi><mi>K</mi><msup><mi>B</mi><mo>&#x022A4;</mo></msup><mo>&#x0002B;</mo><mi>R</mi><mo>&#x0002C;</mo><mspace width="2em" /><mo stretchy="false">&#x0007C;</mo><mi>C</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mo stretchy="false">&#x0007C;</mo><mi>R</mi><mo stretchy="false">&#x0007C;</mo><mo stretchy="false">&#x0007C;</mo><mi>K</mi><mo stretchy="false">&#x0007C;</mo><mo stretchy="false">&#x0007C;</mo><mi>P</mi><mo stretchy="false">&#x0007C;</mo></mrow></math></div><div class="math typeset" tabindex="0" data-tex="y^\top C^{-1}y=y^\top R^{-1}y-u^\top m"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>y</mi><mo>&#x022A4;</mo></msup><msup><mi>C</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>y</mi><mo>&#x0003D;</mo><msup><mi>y</mi><mo>&#x022A4;</mo></msup><msup><mi>R</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>y</mi><mo>&#x02212;</mo><msup><mi>u</mi><mo>&#x022A4;</mo></msup><mi>m</mi></mrow></math></div><div class="math typeset" tabindex="0" data-tex="-2\ell=\log|C|+y^\top C^{-1}y+n\log(2\pi)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>&#x02212;</mo><mn>2</mn><mi>&#x02113;</mi><mo>&#x0003D;</mo><mi>log</mi><mo stretchy="false">&#x0007C;</mo><mi>C</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0002B;</mo><msup><mi>y</mi><mo>&#x022A4;</mo></msup><msup><mi>C</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>y</mi><mo>&#x0002B;</mo><mi>n</mi><mi>log</mi><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>&#x003C0;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div><p>这就是边际似然。放大噪声会让同一笔偏差显得不那么离谱，却也会把概率摊到更大的范围，增加第一项。只有最后一项在同一窗口内比较参数时可以省去。</p><h3>缺一个月，白化时要多走一步</h3><p>给第 i 个有效月记下原日历位置 tᵢ，设 Rᵢⱼ 等于 v 乘以 ρ 的月份间隔次幂。上次误差传到本月的比例为 qᵢ。扣去这部分以后，余下创新的方差是 v 乘以 1−qᵢ²。对评分和 B 每一列同时施行下式，第一行原样保留。</p><div class="math typeset" tabindex="0" data-tex="q_i=\rho^{t_i-t_{i-1}},\qquad (Wx)_i=\frac{x_i-q_i x_{i-1}}{\sqrt{1-q_i^2}}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msup><mi>&#x003C1;</mi><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></msup><mo>&#x0002C;</mo><mspace width="2em" /><mo stretchy="false">&#x00028;</mo><mi>W</mi><mi>x</mi><msub><mo stretchy="false">&#x00029;</mo><mi>i</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>q</mi><mi>i</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow><mrow><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><msubsup><mi>q</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></mfrac></mrow></math></div><div class="math typeset" tabindex="0" data-tex="WRW^\top=vI,\qquad \log|R|=n\log v+\sum_{i=2}^{n}\log(1-q_i^2)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>W</mi><mi>R</mi><msup><mi>W</mi><mo>&#x022A4;</mo></msup><mo>&#x0003D;</mo><mi>v</mi><mi>I</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>log</mi><mo stretchy="false">&#x0007C;</mo><mi>R</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mi>n</mi><mi>log</mi><mi>v</mi><mo>&#x0002B;</mo><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>2</mn></mrow><mrow><mi>n</mi></mrow></munderover><mi>log</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msubsup><mi>q</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">&#x00029;</mo></mrow></math></div><p>例如相邻月份相关为 0.6，一月到三月中间缺了二月，扣去的是一月的 0.36 倍。白化以后仍保留共同方差 v。只变换 y 会错配曲线，只对残差算平方又会漏掉随 ρ 变化的行列式。</p><details class="proof"><summary>把每次方差搜索化为八个方向的加总</summary><div class="proof-body"><p>写 K 为 LLᵀ，对白化后的 WBL 做薄奇异值分解。U 的八列正交，记奇异值为 dⱼ。将白化评分分成投影 a 和剩余 r。</p><div class="math typeset" tabindex="0" data-tex="WBL=U D V^\top,\qquad a=U^\top Wy,\qquad r=Wy-Ua"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>W</mi><mi>B</mi><mi>L</mi><mo>&#x0003D;</mo><mi>U</mi><mi>D</mi><msup><mi>V</mi><mo>&#x022A4;</mo></msup><mo>&#x0002C;</mo><mspace width="2em" /><mi>a</mi><mo>&#x0003D;</mo><msup><mi>U</mi><mo>&#x022A4;</mo></msup><mi>W</mi><mi>y</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>r</mi><mo>&#x0003D;</mo><mi>W</mi><mi>y</mi><mo>&#x02212;</mo><mi>U</mi><mi>a</mi></mrow></math></div><p>投影的各方向方差为 v＋dⱼ²，余下 n−8 个方向只有 v。补回白化变换的体积，便得到程序反复评价的两项。</p><div class="math typeset" tabindex="0" data-tex="\log|C|=\log|R|+\sum_{j=1}^{8}\log(1+d_j^2/v)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>log</mi><mo stretchy="false">&#x0007C;</mo><mi>C</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mi>log</mi><mo stretchy="false">&#x0007C;</mo><mi>R</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0002B;</mo><munderover><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mn>8</mn></mrow></munderover><mi>log</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msubsup><mi>d</mi><mi>j</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mi>v</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div><div class="math typeset" tabindex="0" data-tex="y^\top C^{-1}y=\frac{r^\top r}{v}+\sum_{j=1}^{8}\frac{a_j^2}{v+d_j^2}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>y</mi><mo>&#x022A4;</mo></msup><msup><mi>C</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>y</mi><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>r</mi><mo>&#x022A4;</mo></msup><mi>r</mi></mrow><mrow><mi>v</mi></mrow></mfrac><mo>&#x0002B;</mo><munderover><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mn>8</mn></mrow></munderover><mfrac><mrow><msubsup><mi>a</mi><mi>j</mi><mn>2</mn></msubsup></mrow><mrow><mi>v</mi><mo>&#x0002B;</mo><msubsup><mi>d</mi><mi>j</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></math></div><p>换 v 时无需重新分解。原实验在 log v 上有界搜索，v 从 10⁻⁸ 到 1，横坐标容差 10⁻⁶。内部至多 38 次，另比较两个边界，最多评价 40 次。</p></div></details></section><section id="c3" class="chapter"><div class="section-no"><b>03</b><i></i>实验与预期</div><h2>只改方差和相关，让三种模型共用一条曲线先验</h2><nav class="section-tools" aria-label="本节对应的数学证明"><b>查看证明</b><a href="math-whitening.html#proof">Gaussian Whitening and Marginal Likelihood ↗</a></nav><p>从 D4 的 7,576 条固定公式里，按两个输入版本各取哈希顺序前 128 条，各自奇偶分两折。每折只借另一折的历史校准参数。每个窗口至少 36 个有效月、18 对相邻差分，最近三月至少两月有值，最新值最多滞后一月。失败时保留记录。</p><div class="cap" id="item1"><b>表 1</b><span>HC06 的三种观测模型，窗口和八维样条相同</span></div><div class="sc" tabindex="0"><table><thead><tr><th>方法</th><th>方差 v 的估计</th><th>时间相关</th></tr></thead><tbody><tr><td data-key="方法">N0 个体估计</td><td data-key="方差 v 的估计">每个窗口最大化边际似然</td><td data-key="时间相关">固定为零</td></tr><tr><td data-key="方法">N1 方差收缩</td><td data-key="方差 v 的估计">加上另一折校准的方差先验</td><td data-key="时间相关">固定为零</td></tr><tr><td data-key="方法">N2 短记忆</td><td data-key="方差 v 的估计">沿用同一先验，按所选相关重估 v</td><td data-key="时间相关">整组共用一个 ρ</td></tr></tbody></table></div><p>把提供校准数据的另一折称为供体。取至少 16 个合格供体的 N0 方差中位数定下 ν。N1、N2 给 v 加形状为 7、尺度为 8ν 的逆伽马先验。把密度取负对数，加在负对数似然上，单独的惩罚在 v＝ν 处最小。</p><div class="math typeset" tabindex="0" data-tex="-\log p(v)=8\log v+8\nu/v+\mathrm{const}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>&#x02212;</mo><mi>log</mi><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>v</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>8</mn><mi>log</mi><mi>v</mi><mo>&#x0002B;</mo><mn>8</mn><mi>&#x003BD;</mi><mo>&#x0002F;</mo><mi>v</mi><mo>&#x0002B;</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></mrow></math></div><p>搜索用 log v 方便控制正值，求的仍是 v 自身的后验众数，无需换密度。N2 在 −0.5、0、0.3、0.6、0.85 中比较供体逐个优化后的平均目标值。差在 10⁻¹⁰ 内优先选绝对值小的相关。</p><p>2020 年末先校准 K。2021 年 1 月至 2022 年 6 月有 18 个开发起点，2022 年末只更新方差先验和相关。例如第一版输入的 A 折，两次各借 64 个供体，ν 从 0.02444 降到 0.02274，参考自由度都保持在 2.5。接下来的 24 个评价起点分年检查次月实测 RFULL。潜在中心向前持平，另列 N2_TOTAL 加上可预测的误差。后者纵然预测准了，也可能只是猜中了同一阵冲击的余波。</p><div class="math typeset" tabindex="0" data-tex="\widehat y_{\tau+h}^{\,\mathrm{total}}=b^\top m+c_h^\top C^{-1}y,\quad(c_h)_i=v\rho^{\tau+h-t_i}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mover><mi>y</mi><mo>&#x0005E;</mo></mover><mrow><mi>&#x003C4;</mi><mo>&#x0002B;</mo><mi>h</mi></mrow><mrow><mspace width="0.167em" /><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></mrow></msubsup><mo>&#x0003D;</mo><msup><mi>b</mi><mo>&#x022A4;</mo></msup><mi>m</mi><mo>&#x0002B;</mo><msubsup><mi>c</mi><mi>h</mi><mo>&#x022A4;</mo></msubsup><msup><mi>C</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>y</mi><mo>&#x0002C;</mo><mspace width="1em" /><mo stretchy="false">&#x00028;</mo><msub><mi>c</mi><mi>h</mi></msub><msub><mo stretchy="false">&#x00029;</mo><mi>i</mi></msub><mo>&#x0003D;</mo><mi>v</mi><msup><mi>&#x003C1;</mi><mrow><mi>&#x003C4;</mi><mo>&#x0002B;</mo><mi>h</mi><mo>&#x02212;</mo><msub><mi>t</mi><mi>i</mi></msub></mrow></msup></mrow></math></div><p>τ 为决策月。模拟才有干净的端点真值可供评分。事前把零效力、弱效力和平滑变化留给方差收缩检验，把相关为 0.6 的噪声留给短记忆模型检验，另设四种压力情形。</p><details class="proof"><summary>校准与复核的三次中止</summary><div class="proof-body"><p>取完整 60 月基矩阵 B₀，Ω 为二阶导数乘积的积分矩阵，s 为供体差分尺度的中位数。用下式规定曲线先验。G 保证即使在不弯曲的方向上，先验也有有限方差。</p><div class="math typeset" tabindex="0" data-tex="G=B_0^\top B_0/60,\qquad K^{-1}=(G+\eta\Omega)/0.1^2"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>G</mi><mo>&#x0003D;</mo><msubsup><mi>B</mi><mn>0</mn><mo>&#x022A4;</mo></msubsup><msub><mi>B</mi><mn>0</mn></msub><mo>&#x0002F;</mo><mn>60</mn><mo>&#x0002C;</mo><mspace width="2em" /><msup><mi>K</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>G</mi><mo>&#x0002B;</mo><mi>&#x003B7;</mi><mi>&#x003A9;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msup><mn>0.1</mn><mn>2</mn></msup></mrow></math></div><p>第一次求 η 时，极大平滑强度下直接求逆破坏了常数和直线两个零曲率方向。改用 Ω 相对 G 的广义特征值 ξⱼ，明确保留两个零值。让完整网格上的参考自由度达到 2.5，若 η 为零时已经不超过 2.5 就取零。</p><div class="math typeset" tabindex="0" data-tex="\mathrm{df}(\eta)=\sum_{j=1}^{8}\left[1+\frac{s^2(1+\eta\xi_j)}{60(0.1)^2}\right]^{-1}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">f</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003B7;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munderover><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mn>8</mn></mrow></munderover><msup><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mn>1</mn><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003B7;</mi><msub><mi>&#x003BE;</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo></mrow><mrow><mn>60</mn><mo stretchy="false">&#x00028;</mo><mn>0.1</mn><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math></div><p>此后合并表格时状态列重名，复核行业排名投影时又发现低精度归一化偏差。分别修正列名、改用双精度做中心化和范数计算。沿用已核对的两组供体校准和 428 项已完成拟合，未以这些故障为由重选公式或参数。另有一次更早的只读数组问题发生在模型拟合前。</p></div></details></section><section id="c4" class="chapter"><div class="section-no"><b>04</b><i></i>反例与限制</div><h2>在模拟里选对了相关，历史八组却都选零</h2><p>模拟种子为 2026100106。每种场景生成 12 块独立面板，每块 16 个身份、120 个月。前四块的前 60 月用于校准，余下八块在第 60、72、84、96 月各回看 60 月。每格随机缺失概率为 5%，每块前四个身份另各挖去连续三个月。主目标取最新有效月的干净效力，另存决策月真值，防止把数据滞后也算成降噪错误。</p><p>零效力下，N1 相对 N0 的正效力误报率从 1.38% 升至 1.58%。零效力、弱效力和平滑变化的均方误差都略增。弱效力下，N1 的 80% 工作区间约有 70.58% 包含零。向群体方差收缩没有显示预期的好处。</p><p>短程相关场景中，N2 选中生成值 0.6，端点均方误差从 N1 的 0.006976 降到 0.004872，下降 30.2%。名义 95% 区间的实际覆盖从 71.02% 升至 96.86%。换成混合持续噪声，只选到 0.3，覆盖降至 59.64%。</p><div class="cap" id="item2"><b>表 2</b><span>真实历史的次月预测，均方误差差额为前者减后者</span></div><div class="sc" tabindex="0"><table><thead><tr><th>决策年</th><th>可评分 / 计划</th><th>N1 减 N0</th><th>N2 减 N1</th></tr></thead><tbody><tr><td data-key="决策年">2023</td><td data-key="可评分 / 计划">3,062 / 3,072</td><td data-key="N1 减 N0">+0.00000401</td><td data-key="N2 减 N1">0</td></tr><tr><td data-key="决策年">2024</td><td data-key="可评分 / 计划">2,810 / 3,072</td><td data-key="N1 减 N0">+0.00001005</td><td data-key="N2 减 N1">0</td></tr></tbody></table></div><p>两版本、两折、两次校准共八组，实际历史全部选了零。于是 N2 和 N1 逐项重合，N2_TOTAL 的误差预测项也消失了。历史按同公式同月份配对，先对身份、再对版本、最后对起点等权。每年两格拿不到预测，另有缺失目标，2024 年末跨到 2025 年的结果仍封存。表中零差说明模型给了相同答案，不能据此断定市场噪声互相独立。</p><p>还有一组值得单列。S7 让真实效力共同变化，给一半身份正向载荷，另一半负向载荷。N2 选零，与 N1 对端点的误差同为 0.002202。成批变化既可能出现在效力里，也可能出现在噪声里。逐条拟合看到的只是两者之和，无法单凭同步起伏决定该扣掉哪一部分。</p></section><section id="c5" class="chapter"><div class="section-no"><b>05</b><i></i>逐次重做</div><h2>让模拟器交出参数，保留每一次真实抽到的误差</h2><p>到这里，误差大仍有两种解释。可能是噪声估偏了，也可能是动态曲线本身付出了太高的估计代价。当天晚些时候，HC06B 再用同一批观察、缺月和 K，先给方差，再给完整时间协方差，最后检查重复抽取噪声后仍会留下的偏差。没有增加随机面板。</p><div class="cap" id="item3"><b>表 3</b><span>重做记录与取舍</span></div><div class="remakes"><table><thead><tr><th>实验</th><th>遇到的问题</th><th>保留了什么</th><th>改变了什么</th><th>为什么这样改</th><th>结果与取舍</th></tr></thead><tbody><tr><td data-key="实验"><a href="#r1">交出各月真实方差 ↗</a></td><td data-key="遇到的问题">方差估计偏离了多少</td><td data-key="保留了什么">观测、缺口和先验</td><td data-key="改变了什么">已知对角阵替换 N1</td><td data-key="为什么这样改">隔开月间相关</td><td data-key="结果与取舍">八种误差都下降</td></tr><tr><td data-key="实验"><a href="#r2">再交出真实时间相关 ↗</a></td><td data-key="遇到的问题">连续冲击与趋势相混</td><td data-key="保留了什么">逐月方差与同一组样本</td><td data-key="改变了什么">恢复非对角协方差</td><td data-key="为什么这样改">量出相关结构的作用</td><td data-key="结果与取舍">胜过 N2 八次，胜过静态一次</td></tr><tr><td data-key="实验"><a href="#r3">固定轨迹，拆开偏差和采样方差 ↗</a></td><td data-key="遇到的问题">正确的协方差仍输给静态</td><td data-key="保留了什么">固定 K、R 与观测时点</td><td data-key="改变了什么">解析分解重复抽样误差</td><td data-key="为什么这样改">辨认追踪端点的代价</td><td data-key="结果与取舍">弱效力下偏差平方仅占 0.57%</td></tr></tbody></table></div></section><section id="r1" class="subsection"><a class="back" href="#c5">第五节　·　返回重做记录 ↑</a><h3 class="partTitle">交出各月真实方差</h3><p>第一轮的 N1 给一个窗口估同一个方差。同日复核的对角真值模型 O_DIAG 直接取生成器给出的各月边际方差，仍把时间相关固定为零。八种场景相对 N1 的端点均方误差均下降。异方差与正污染场景下降最多，从 0.004912 降到 0.003604。</p><p>这里干净效力始终是 0.03，第 61 至 90 月的高斯噪声标准差翻倍。另有 10% 的概率叠加均值为 0.15 的指数冲击。令 X 表示这项偶发污染，指数分布的二阶矩等于均值平方的两倍，因此有</p><div class="math typeset" tabindex="0" data-tex="E[X]=0.1(0.15)=0.015,\quad \mathrm{Var}(X)=0.1(2)(0.15)^2-0.015^2=0.004275"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>X</mi><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mn>0.1</mn><mo stretchy="false">&#x00028;</mo><mn>0.15</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>0.015</mn><mo>&#x0002C;</mo><mspace width="1em" /><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>X</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>0.1</mn><mo stretchy="false">&#x00028;</mo><mn>2</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00028;</mo><mn>0.15</mn><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x02212;</mo><msup><mn>0.015</mn><mn>2</mn></msup><mo>&#x0003D;</mo><mn>0.004275</mn></mrow></math></div><p>对角阵应在各月高斯方差上再加 0.004275。拟合时没有扣除污染均值，故以干净效力为准仍平均高估 0.011901。若改和混合均值 0.045 比，偏差变成 −0.003099。一次估计出现两个符号，差别全在评分目标。</p></section><section id="r2" class="subsection"><a class="back" href="#c5">第五节　·　返回重做记录 ↑</a><h3 class="partTitle">再交出真实时间相关</h3><p>完整真值模型 O_FULL 得到每条公式自己的时间协方差，只掌握生成规律，仍看不到每个月抽到了什么。此时无需再搜方差。先对 R 做乔列斯基分解，解出 R⁻¹B 和 R⁻¹y，代回前面的八维方程即可。混合场景 S6 的误差由一个共同的持续冲击和独立扰动各贡献一半方差。把两种误差相加，记两月间隔为 k，便得到</p><div class="math typeset" tabindex="0" data-tex="R_{ij}=\sigma^2\left(\frac{0.9^k}{2}+\frac{1}{2}\mathbf{1}_{i=j}\right),\quad k=|t_i-t_j|"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>R</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><msup><mn>0.9</mn><mi>k</mi></msup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x0002B;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msub><mrow><mn mathvariant="bold">1</mn></mrow><mrow><mi>i</mi><mo>&#x0003D;</mo><mi>j</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002C;</mo><mspace width="1em" /><mi>k</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x0007C;</mo><msub><mi>t</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>t</mi><mi>j</mi></msub><mo stretchy="false">&#x0007C;</mo></mrow></math></div><p>一阶和二阶相关分别为 0.45、0.405。若用单一自回归过程匹配第一项，第二项只剩 0.45²＝0.2025。即使候选表补进 0.45，也配不回原来的衰减速度。给出完整矩阵后，S6 相对 N2 的误差从 0.013729 降到 0.007899，降幅为 42.5%，95% 工作区间覆盖从 59.64% 升到 97.46%。这一步没有联合拟合 16 个身份。</p><div class="cap" id="item4"><b>表 4</b><span>最新有效月的效力均方误差，负差代表完整真值模型更准</span></div><div class="sc" tabindex="0"><table><thead><tr><th>场景</th><th>完整减 N2</th><th>完整减对角</th><th>完整减静态</th><th>对静态共同窗口</th></tr></thead><tbody><tr><td data-key="场景">S0 零效力</td><td data-key="完整减 N2">−0.000056</td><td data-key="完整减对角">0</td><td data-key="完整减静态">+0.001624</td><td data-key="对静态共同窗口">508 / 512</td></tr><tr><td data-key="场景">S1 弱效力</td><td data-key="完整减 N2">−0.000034</td><td data-key="完整减对角">0</td><td data-key="完整减静态">+0.001540</td><td data-key="对静态共同窗口">504 / 512</td></tr><tr><td data-key="场景">S2 平滑变化</td><td data-key="完整减 N2">−0.000022</td><td data-key="完整减对角">0</td><td data-key="完整减静态">+0.000925</td><td data-key="对静态共同窗口">503 / 512</td></tr><tr><td data-key="场景">S3 突变</td><td data-key="完整减 N2">−0.000023</td><td data-key="完整减对角">0</td><td data-key="完整减静态">−0.000561</td><td data-key="对静态共同窗口">506 / 512</td></tr><tr><td data-key="场景">S4 短程相关</td><td data-key="完整减 N2">−0.000257</td><td data-key="完整减对角">−0.002145</td><td data-key="完整减静态">+0.002121</td><td data-key="对静态共同窗口">504 / 512</td></tr><tr><td data-key="场景">S5 异方差与正污染</td><td data-key="完整减 N2">−0.001308</td><td data-key="完整减对角">0</td><td data-key="完整减静态">+0.002611</td><td data-key="对静态共同窗口">506 / 512</td></tr><tr><td data-key="场景">S6 混合持续噪声</td><td data-key="完整减 N2">−0.005829</td><td data-key="完整减对角">−0.006566</td><td data-key="完整减静态">+0.002114</td><td data-key="对静态共同窗口">509 / 512</td></tr><tr><td data-key="场景">S7 共同效力变化</td><td data-key="完整减 N2">−0.000034</td><td data-key="完整减对角">0</td><td data-key="完整减静态">+0.001043</td><td data-key="对静态共同窗口">505 / 512</td></tr></tbody></table></div><p>每种真值模型在 4,096 个窗口中各有 50 个未过历史资格，静态稳健均值另有一次迭代未收敛。每列只取当次双方都有效的窗口。先在同面板同端点内平均，再对四个端点和八个面板依次等权。</p><p>例如 S4 对 N2 有 505 个共同窗口，O_FULL 为 0.004615，N2 为 0.004872。对静态只有 504 个，O_FULL 变成 0.004619，静态为 0.002498。少一格，原模型的平均数也要跟着换。主报告有一处小结也把突变列作落后，逐项表和后续说明均显示它是唯一例外。</p></section><section id="r3" class="subsection"><a class="back" href="#c5">第五节　·　返回重做记录 ↑</a><h3 class="partTitle">固定轨迹，拆开偏差和采样方差</h3><p>当协方差预先给定，端点估计可以写成历史观察的固定加权和。令 θ 为这些月份的干净轨迹，μ 为噪声均值，下标 T 代表最新有效月。</p><div class="math typeset" tabindex="0" data-tex="\widehat\theta_T=b^\top P^{-1}B^\top R^{-1}y=w^\top y,\qquad w=R^{-1}BP^{-1}b"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover><mi>&#x003B8;</mi><mo>&#x0005E;</mo></mover><mi>T</mi></msub><mo>&#x0003D;</mo><msup><mi>b</mi><mo>&#x022A4;</mo></msup><msup><mi>P</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mo>&#x022A4;</mo></msup><msup><mi>R</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>y</mi><mo>&#x0003D;</mo><msup><mi>w</mi><mo>&#x022A4;</mo></msup><mi>y</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>w</mi><mo>&#x0003D;</mo><msup><mi>R</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>B</mi><msup><mi>P</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mi>b</mi></mrow></math></div><p>把噪声拆成均值和零均值波动。误差平方展开后，交叉项取期望为零。固定轨迹和缺失位置，重复抽取噪声得到的平均误差便有两项。</p><div class="math typeset" tabindex="0" data-tex="E[(\widehat\theta_T-\theta_T)^2]=[w^\top(\theta+\mu)-\theta_T]^2+w^\top Rw"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>E</mi><mo stretchy="false">[</mo><mo stretchy="false">&#x00028;</mo><msub><mover><mi>&#x003B8;</mi><mo>&#x0005E;</mo></mover><mi>T</mi></msub><mo>&#x02212;</mo><msub><mi>&#x003B8;</mi><mi>T</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mo stretchy="false">[</mo><msup><mi>w</mi><mo>&#x022A4;</mo></msup><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo>&#x0002B;</mo><mi>&#x003BC;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>&#x003B8;</mi><mi>T</mi></msub><msup><mo stretchy="false">]</mo><mn>2</mn></msup><mo>&#x0002B;</mo><msup><mi>w</mi><mo>&#x022A4;</mo></msup><mi>R</mi><mi>w</mi></mrow></math></div><p>第二项是固定真值下的采样方差。前文用于画区间的后验方差衡量给定这份观察后仍有多不确定。N0 至 N2 的方差取决于 y，权重也跟着变，不能照搬这一步。</p><div class="cap" id="item5"><b>表 5</b><span>完整协方差下的条件分解与当次观察，单位为排名相关系数平方</span></div><div class="sc" tabindex="0"><table><thead><tr><th>场景</th><th>偏差平方</th><th>采样方差</th><th>期望误差</th><th>本次误差</th></tr></thead><tbody><tr><td data-key="场景">弱效力</td><td data-key="偏差平方">0.000011</td><td data-key="采样方差">0.001980</td><td data-key="期望误差">0.001992</td><td data-key="本次误差">0.002013</td></tr><tr><td data-key="场景">突变</td><td data-key="偏差平方">0.000945</td><td data-key="采样方差">0.001881</td><td data-key="期望误差">0.002826</td><td data-key="本次误差">0.002625</td></tr><tr><td data-key="场景">混合持续噪声</td><td data-key="偏差平方">0.000033</td><td data-key="采样方差">0.005563</td><td data-key="期望误差">0.005596</td><td data-key="本次误差">0.007899</td></tr></tbody></table></div><p>弱效力组的真实水平固定为 −0.03、0.03 或 0.06。偏差平方只占条件误差 0.57%，但跟着噪声起伏的代价使本次误差远高于静态的 0.000473。突变组一半身份在第 72 月从 0.05 跳至 −0.05，另一半加速下滑。偏差占比升到 33.45%，动态法却在八块面板中赢了六块，误差比静态的 0.003186 低 17.6%。这组结果同时保留了反应太慢和反应太快的代价。</p></section><section id="c6" class="chapter"><div class="section-no"><b>06</b><i></i>结论与下一步</div><h2>估准观测误差以后，还得决定多快跟随新数据</h2><p>在这八种已知真值的模拟里，给出完整协方差都能降低原动态模型的均方误差。跨月相关额外起作用的只有两个场景，其余六个场景的真实协方差本来就是对角阵。</p><p>应当收窄的是“只要估准噪声，曲线就会优于水平线”的判断。在原来的八维表示和先验下，只有突变场景超过静态参照。历史上两次改动都没有给下一月预测带来稳定增量。</p><p>现有比较仍分不开先验强度、基函数和端点读法各自的影响。真实市场也没有一列已知的干净效力，可以帮忙认出共同变化中有多少来自噪声。</p><p>下一篇 D5 让慢更新与快更新并存。新的一步是观察模型何时愿意给快的一侧更多权重，再查这个权重能否提前指出即将变化的公式。</p></section><section id="sources" class="chapter"><h2>编号与证据范围</h2><div class="cap" id="item6"><b>表 6</b><span>原始写法与本文用语</span></div><div class="sc" tabindex="0"><table><thead><tr><th>原始写法</th><th>本文含义</th></tr></thead><tbody><tr><td data-key="原始写法">边际似然</td><td data-key="本文含义">让所有可能的样条系数按先验密度参与积分，得到这批月度评分在指定噪声参数下的联合密度。</td></tr><tr><td data-key="原始写法">白化</td><td data-key="本文含义">按误差模型扣去可由上次观察预期的部分，再统一创新方差。设计矩阵与观测要接受同一变换。</td></tr><tr><td data-key="原始写法">条件工作区间</td><td data-key="本文含义">用估定的先验和噪声参数画出的区间。名义 95% 区间取后验中心上下各约 1.96 个后验标准差，未计入超参数误差。</td></tr><tr><td data-key="原始写法">N0 / N1 / N2</td><td data-key="本文含义">依次为个体方差估计、方差先验收缩、另加一阶自回归相关。三者都在同一曲线先验下拟合。</td></tr><tr><td data-key="原始写法">O_DIAG / O_FULL</td><td data-key="本文含义">前者知道各月边际方差，后者还知道本身份的时间协方差。只有模拟能提供这种信息。</td></tr><tr><td data-key="原始写法">静态稳健均值</td><td data-key="本文含义">沿用 HC05 的 Huber 常数拟合，窗口滚动更新，窗口内不给效力加趋势。</td></tr></tbody></table></div><small>研究时间依据　按世界时（UTC）取 HC06 的拟合、修复和历史复核，以及同日 HC06B 的固定模拟对照。</small><div class="cap" id="item7"><b>表 7</b><span>研究记录及可核对范围</span></div><div class="sc" tabindex="0"><table><thead><tr><th>阶段</th><th>档案或运行编号</th><th>用途与限制</th></tr></thead><tbody><tr><td data-key="阶段">原始参照</td><td data-key="档案或运行编号">20260930T182054Z_50645d68</td><td data-key="用途与限制">固定公式、观察口径和静态 Huber 拟合。</td></tr><tr><td data-key="阶段">先验归一化</td><td data-key="档案或运行编号">20261001T105445Z_42f79a76</td><td data-key="用途与限制">极端平滑参数处求根中止。</td></tr><tr><td data-key="阶段">合表中止</td><td data-key="档案或运行编号">20261001T105727Z_7d9ae3aa</td><td data-key="用途与限制">状态字段冲突，已有拟合保留。</td></tr><tr><td data-key="阶段">排名复核中止</td><td data-key="档案或运行编号">20261001T110057Z_b82b6b1c</td><td data-key="用途与限制">行业投影与保存值的精度偏差。</td></tr><tr><td data-key="阶段">HC06 降噪</td><td data-key="档案或运行编号">20261001T110751Z_8bcbcc5a</td><td data-key="用途与限制">冻结模拟、三种观测模型、前推误差及样本资格。</td></tr><tr><td data-key="阶段">HC06 复核</td><td data-key="档案或运行编号">20261001T111148Z_70fb7da0</td><td data-key="用途与限制">两年配对差额、计算恢复、区间与几何核对缺口。</td></tr><tr><td data-key="阶段">HC06B 协方差对照</td><td data-key="档案或运行编号">20261001T202505Z_0692a2be</td><td data-key="用途与限制">两种协方差真值、共同窗口误差和固定轨迹偏差方差分解。</td></tr></tbody></table></div><p>各场景只有八块独立评价面板，身份可能同受冲击，四个窗口重叠。复核沿用已看过的模拟，未作显著性检验。未过资格的窗口保留缺失，完整计划误差无法识别。</p><p>真实历史来自已筛选的公式池，评价年份已有研究接触。每种模型可得 10,748 / 10,752 个窗口估计。另行核对的截面几何只覆盖 337 / 384，46 格因缓存和回放预算受限，一格有效行业不足。</p><p>协方差真值对照只在模拟执行，未用真实行情重估，也没有接入存续名单或实盘。现存汇总表可核对各场景差额，原目录已缺部分逐窗口明细。</p></section></article>
+<aside><a class="goBack" href="../research.html#column/industry-rotation/D">← 行业轮动　/　D 卷</a><a class="partname" href="../research.html#column/industry-rotation/D">相似公式、家族与信号寿命</a><div class="side-title">本篇导读</div><nav class="rail" aria-label="本文分节"><a href="#recap"><b>序</b>上文提要</a><a href="#tree"><b>图</b>研究谱系</a><a href="#c1"><b>01</b>研究动机</a><a href="#c2"><b>02</b>第一次推导</a><a href="#c3"><b>03</b>实验与预期</a><a href="#c4"><b>04</b>反例与限制</a><a href="#c5"><b>05</b>逐次重做</a><a href="#c6"><b>06</b>结论与下一步</a><a href="#sources"><b>附</b>编号与档案</a></nav>
+<div class="sidefoot"><button class="jump" data-tab="charts">图表索引</button><a href="#top">回到顶部 ↑</a></div></aside></div></main>
+<footer class="wrap reader-foot"><a href="../research.html#column/industry-rotation/D">← 返回D 卷</a><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="panel" aria-label="文章导航"><div class="groupnav"><div><button id="btn-toc" data-tab="toc" aria-selected="true" aria-controls="toc">文章目录</button><button id="btn-charts" data-tab="charts" aria-selected="false" aria-controls="charts">图表索引</button><button id="btn-terms" data-tab="terms" aria-selected="false" aria-controls="terms">用语速查</button></div><button class="close" id="exit" aria-label="关闭">×</button></div>
+<nav id="toc" class="links" aria-label="全部标题"><a href="#recap"><b>序</b>上文提要</a><a href="#tree"><b>图</b>研究谱系</a><a href="#c1"><b>01</b>同一阵冲击可以连续记上两笔</a><a href="#c2"><b>02</b>先把曲线积分掉，再估计噪声有多大</a><a href="#c3"><b>03</b>只改方差和相关，让三种模型共用一条曲线先验</a><a href="#c4"><b>04</b>在模拟里选对了相关，历史八组却都选零</a><a href="#c5"><b>05</b>让模拟器交出参数，保留每一次真实抽到的误差</a><a href="#r1"><b>5.1</b>交出各月真实方差</a><a href="#r2"><b>5.2</b>再交出真实时间相关</a><a href="#r3"><b>5.3</b>固定轨迹，拆开偏差和采样方差</a><a href="#c6"><b>06</b>估准观测误差以后，还得决定多快跟随新数据</a><a href="#sources"><b>附</b>编号与证据范围</a></nav>
+<nav id="charts" class="links" aria-label="图表索引" hidden><a href="#item1"><b>表 1</b>HC06 的三种观测模型，窗口和八维样条相同</a><a href="#item2"><b>表 2</b>真实历史的次月预测，均方误差差额为前者减后者</a><a href="#item3"><b>表 3</b>重做记录与取舍</a><a href="#item4"><b>表 4</b>最新有效月的效力均方误差，负差代表完整真值模型更准</a><a href="#item5"><b>表 5</b>完整协方差下的条件分解与当次观察，单位为排名相关系数平方</a><a href="#item6"><b>表 6</b>原始写法与本文用语</a><a href="#item7"><b>表 7</b>研究记录及可核对范围</a></nav>
+<div id="terms" class="links gloss" hidden><p class="distinction">页首的 D4.1 是手记篇号。正文中的字母和数字也可能是当时的模型名、账户名或实验编号，含义以本篇说明为准。文末列有对应记录。</p><dl><dt>边际似然</dt><dd>让所有可能的样条系数按先验密度参与积分，得到这批月度评分在指定噪声参数下的联合密度。</dd><dt>白化</dt><dd>按误差模型扣去可由上次观察预期的部分，再统一创新方差。设计矩阵与观测要接受同一变换。</dd><dt>条件工作区间</dt><dd>用估定的先验和噪声参数画出的区间。名义 95% 区间取后验中心上下各约 1.96 个后验标准差，未计入超参数误差。</dd><dt>N0 / N1 / N2</dt><dd>依次为个体方差估计、方差先验收缩、另加一阶自回归相关。三者都在同一曲线先验下拟合。</dd><dt>O_DIAG / O_FULL</dt><dd>前者知道各月边际方差，后者还知道本身份的时间协方差。只有模拟能提供这种信息。</dd><dt>静态稳健均值</dt><dd>沿用 HC05 的 Huber 常数拟合，窗口滚动更新，窗口内不给效力加趋势。</dd></dl><details class="primer"><summary>全书常用概念</summary><dl><dt>因子与行业</dt><dd>因子是一条打分规则。同一条规则可以给多个行业打分。选出三十个因子，和在三十个行业中挑选持仓，是先后两次选择。</dd><dt>基点与百分点</dt><dd>1 个基点相当于 0.01 个百分点。两组收益分别为 6% 和 5.5%，差额是 0.5 个百分点，也就是 50 个基点。</dd><dt>训练与留出</dt><dd>用较早的月份估计规则，再到没参与这一步的月份检验。一旦根据留出结果重选方案，下一次验证就需要额外的资料。</dd><dt>信号月与持有月</dt><dd>信号月决定买入名单，持有月记录其后实际发生的收益。月末开出的下一张名单，还没有下一期完整成绩。</dd><dt>研究日期与市场样本</dt><dd>页首记录当时研究和复核发生的时间。正文中用来比较方法的行情往往早得多。</dd><dt>遗传编程 · GP</dt><dd>把价格等数据写在树梢，把运算放在分叉处。保留评分靠前的表达式，交换部分结构或随机修改后，继续比较新公式。</dd><dt>因子家族</dt><dd>在一组约定的标准下相近的公式。只让每组派出一名代表，可以减少同类信号重复投票。分组标准随实验改变。</dd></dl></details><a href="#sources">查看实验编号与资料 →</a></div></dialog>
+<script type="application/json" id="gene">{"code": "D4.1", "focus": "MD4_1", "width": 1044, "height": 6026, "nodes": [{"id": "C1a", "x": 522, "y": 101, "s": 1, "l": ["30 个行业每月选五", "长期做多，按同一成本比较"], "text": "30 个行业每月选五 · 长期做多，按同一成本比较", "type": "spine", "role": "主线", "anchor": "", "info": "每月给 30 个行业打分，从中选出最多五个。只买入看好的行业，所有方案按相同办法计交易费。", "order": 0}, {"id": "C1b", "x": 522, "y": 199, "s": 1, "l": ["V2 行业因子", "价格、量价、宽度、估值和资金流"], "text": "V2 行业因子 · 价格、量价、宽度、估值和资金流", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "第二版因子库从交易数据里寻找线索。例如，行业涨幅可以来自少数大公司，也可以来自多数股票普涨。后者能用上涨股票的占比衡量。", "order": 0}, {"id": "C1c", "x": 522, "y": 297, "s": 1, "l": ["筛选与组合", "方向、去冗余、家族约束"], "text": "筛选与组合 · 方向、去冗余、家族约束", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "先确定高分代表看好还是看淡，再削减重复信号。相近的公式归在同一家族，避免它们凭数量占据多数票。", "order": 0}, {"id": "C1d", "x": 357, "y": 395, "s": 1, "l": ["静态与动态打分", "等权、相关性与轮动"], "text": "静态与动态打分 · 等权、相关性与轮动", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "固定打分让每条公式长期占相同分量。动态打分根据过去的排序表现，调整下个月各条公式的分量。", "order": 0}, {"id": "C1e", "x": 687, "y": 395, "s": 1, "l": ["学习组合权重", "岭回归与梯度提升树"], "text": "学习组合权重 · 岭回归与梯度提升树", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "同一批因子交给两类模型。岭回归把它们线性加总并限制系数大小，提升树可以让一条信号的作用随另一条信号而变。", "order": 0}, {"id": "C1f", "x": 522, "y": 493, "s": 1, "l": ["提高模型复杂度", "收益对样本年份和因子池敏感"], "text": "提高模型复杂度 · 收益对样本年份和因子池敏感", "type": "review", "role": "观察与限制", "anchor": "", "info": "复杂模型对选了哪些年份、哪些公式很敏感。换一段市场历史，原来的领先幅度就可能消失。", "order": 0}, {"id": "C1g", "x": 357, "y": 591, "s": 1, "l": ["V3 逐期可见基本面", "财务、预期、估值"], "text": "V3 逐期可见基本面 · 财务、预期、估值", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "第三版加入财报和盈利预期。为了还原当时的判断，每个月都只读那时已经公开的资料。", "order": 0}, {"id": "C1h", "x": 687, "y": 591, "s": 1, "l": ["V4 图结构与状态", "行业联动、状态交互"], "text": "V4 图结构与状态 · 行业联动、状态交互", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "第四版把行业画成一张关系网，用连线记录哪些行业倾向于一起涨跌，并考察这层关系随行情的变化。", "order": 0}, {"id": "C1i", "x": 192, "y": 689, "s": 1, "l": ["披露事件与财务净化", "局部改善，跨期增量未确认"], "text": "披露事件与财务净化 · 局部改善，跨期增量未确认", "type": "review", "role": "观察与限制", "anchor": "", "info": "从财报披露前后寻找信号，并尝试扣除共同特征的影响。局部时期的改善还不足以说明换个年份也有帮助。", "order": 0}, {"id": "C1j", "x": 522, "y": 689, "s": 1, "l": ["图结构直接预测收益", "部分年份拖累组合"], "text": "图结构直接预测收益 · 部分年份拖累组合", "type": "review", "role": "观察与限制", "anchor": "", "info": "行业之间常常同涨同跌。这层联系能否帮助预测下个月的涨跌，需要用实际组合验证。有些年份加入它以后表现更差。", "order": 0}, {"id": "C1k", "x": 852, "y": 689, "s": 1, "l": ["三状态模型 Final3", "有利、下跌、其余不利"], "text": "三状态模型 Final3 · 有利、下跌、其余不利", "type": "spine", "role": "主线", "anchor": "", "info": "项目把这个模型简称为 Final3。它估计市场处于有利、下跌和其他不利环境的概率，后面分两条路使用这些概率。", "order": 0}, {"id": "C1l", "x": 357, "y": 787, "s": 1, "l": ["状态概率调因子族权重"], "text": "状态概率调因子族权重", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "一条路调整各种打分依据的话语权。例如，趋势和估值两类因子在不同市场环境里可以占不同的分量。", "order": 0}, {"id": "C1m", "x": 687, "y": 787, "s": 1, "l": ["下跌概率调现金仓位"], "text": "下跌概率调现金仓位", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "另一条路决定投入多少钱。即使买入名单相同，下跌概率较高时多留现金也会改变组合收益。", "order": 0}, {"id": "C1n", "x": 522, "y": 885, "s": 1, "l": ["分开观察选行业与仓位", "保留原三状态父组合"], "text": "分开观察选行业与仓位 · 保留原三状态父组合", "type": "spine", "role": "主线", "anchor": "", "info": "把原三状态方案作为共同参照。分别固定行业名单和总仓位，就能区分少亏是因为挑对了行业，还是少投了钱。", "order": 0}, {"id": "C1o", "x": 522, "y": 983, "s": 1, "l": ["双头风险扩展", "另估下跌风险，单独验证"], "text": "双头风险扩展 · 另估下跌风险，单独验证", "type": "planbox", "role": "计划", "anchor": "", "info": "另设一个预测下跌风险的模型。单独检查这项预报对仓位的帮助，避免同时改变选行业的方法。", "order": 0}, {"id": "C2a", "x": 522, "y": 1187, "s": 2, "l": ["行业名单如何还原？", "初始成分向前重放增删事件"], "text": "行业名单如何还原？ · 初始成分向前重放增删事件", "type": "spine", "role": "主线", "anchor": "", "info": "从历史起点的行业名单出发，按日期逐笔加入和移出股票。这样能看到某个月当时真正属于该行业的公司。", "order": 0}, {"id": "C2b", "x": 357, "y": 1285, "s": 2, "l": ["财报时点", "报告期、公告日、可用日"], "text": "财报时点 · 报告期、公告日、可用日", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "一份三月末的财报可能四月才公告。还要看公告时点和交易安排，才能确定哪一次调仓可以用到它。", "order": 0}, {"id": "C2c", "x": 687, "y": 1285, "s": 2, "l": ["历史证券池", "上市、退市、分类和快照"], "text": "历史证券池 · 上市、退市、分类和快照", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "逐月重建当时上市的股票。今天已退市的公司，在当年仍可交易的月份也应保留。", "order": 0}, {"id": "C2d", "x": 522, "y": 1383, "s": 2, "l": ["首次披露作为历史基线", "修订不得回填到首披日"], "text": "首次披露作为历史基线 · 修订不得回填到首披日", "type": "spine", "role": "主线", "anchor": "", "info": "首次披露记录当时能知道的数。若公司后来更正财报，更正值从信息公开后才影响新的判断。", "order": 0}, {"id": "C2e", "x": 357, "y": 1481, "s": 2, "l": ["修订历史不完整", "限制依赖完整修订链的分析"], "text": "修订历史不完整 · 限制依赖完整修订链的分析", "type": "review", "role": "观察与限制", "anchor": "", "info": "首披资料可以用于历史研究。要研究公司改过几次、每次改了多少，还需要每个修订版本的记录。", "order": 0}, {"id": "C2f", "x": 687, "y": 1481, "s": 2, "l": ["收入惊喜研究", "11 项财务与 5 项市值代理"], "text": "收入惊喜研究 · 11 项财务与 5 项市值代理", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "收入高于过去趋势的幅度可以写成多种公式。这里分别保留财务口径和受市值影响的替代口径，便于分清信号来源。", "order": 0}, {"id": "C2g", "x": 357, "y": 1579, "s": 2, "l": ["覆盖与重复性", "逐期检查可用样本"], "text": "覆盖与重复性 · 逐期检查可用样本", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "先看每个月有多少行业能算出分数，再检查各条公式是否给出近乎相同的行业顺序。", "order": 0}, {"id": "C2h", "x": 687, "y": 1579, "s": 2, "l": ["单因子比较", "同持仓、四档交易成本"], "text": "单因子比较 · 同持仓、四档交易成本", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "每次只让一条公式决定行业排名，保持持仓规则一致，比较提高交易费以后还能保留多少收益。", "order": 0}, {"id": "C2i", "x": 522, "y": 1677, "s": 2, "l": ["按秩相关聚类", "收入加速度、趋势、利润增长"], "text": "按秩相关聚类 · 收入加速度、趋势、利润增长", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "把经常排出相近名次的公式归到一起。这样能看清几条名字不同的增长指标，究竟提供了几份独立信息。", "order": 0}, {"id": "C2j", "x": 357, "y": 1775, "s": 2, "l": ["等权与家族等权", "比较 11 项与 16 项"], "text": "等权与家族等权 · 比较 11 项与 16 项", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "每条公式一票时，成员多的家族自然占优。先让每个家族一票，再在家族内平均，可以检查数量优势的影响。", "order": 0}, {"id": "C2k", "x": 687, "y": 1775, "s": 2, "l": ["岭回归与提升树", "比较七因子聚合"], "text": "岭回归与提升树 · 比较七因子聚合", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "固定七条输入信号，比较由线性模型和树模型学习合成方法时，最后的行业选择有何差异。", "order": 0}, {"id": "C2l", "x": 357, "y": 1873, "s": 2, "l": ["聚合收益不稳定", "可计算不等于有组合增量"], "text": "聚合收益不稳定 · 可计算不等于有组合增量", "type": "review", "role": "观察与限制", "anchor": "", "info": "一条新公式即使能完整计算，也可能和已有因子高度重复。合在一起使用时，额外收益并不稳定。", "order": 0}, {"id": "C2m", "x": 687, "y": 1873, "s": 2, "l": ["小波与循环网络", "门控、注意力、滚动检验未稳定通过"], "text": "小波与循环网络 · 门控、注意力、滚动检验未稳定通过", "type": "review", "role": "观察与限制", "anchor": "", "info": "小波把快慢不同的波动分开，循环网络从历史顺序里提取信息。逐段向后检验时，这些方法的改善还不稳定。", "order": 0}, {"id": "C2n", "x": 522, "y": 1971, "s": 2, "l": ["保留可核验的因子身份", "交给股票层做独立增量检验"], "text": "保留可核验的因子身份 · 交给股票层做独立增量检验", "type": "spine", "role": "主线", "anchor": "", "info": "保留公式、版本和当时可见的数据范围，方便在同一行业内单独检查它能否分辨不同股票。", "order": 0}, {"id": "C3a", "x": 522, "y": 2175, "s": 3, "l": ["固定行业预算", "隔离行业与股票两层"], "text": "固定行业预算 · 隔离行业与股票两层", "type": "spine", "role": "主线", "anchor": "", "info": "先规定每个行业可投多少钱。固定这笔预算以后，再比较行业内部如何选股票，就能减少行业配置的干扰。", "order": 0}, {"id": "C3b", "x": 522, "y": 2273, "s": 3, "l": ["公开方法风格代理", "行业、规模、财务与交易特征"], "text": "公开方法风格代理 · 行业、规模、财务与交易特征", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "用公开方法估计每只股票对规模、财务等共同特征的倾向。这是研究用的近似模型。", "order": 0}, {"id": "C3c", "x": 357, "y": 2371, "s": 3, "l": ["风险模型数值校验", "因子协方差与特异风险"], "text": "风险模型数值校验 · 因子协方差与特异风险", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "检查共同因素如何一起波动，以及单只股票还剩多少独有风险。这两项都会影响组合的风险估计。", "order": 0}, {"id": "C3d", "x": 687, "y": 2371, "s": 3, "l": ["冻结股票信号", "按家族去重，保留银行例外"], "text": "冻结股票信号 · 按家族去重，保留银行例外", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "把选股信号和行业例外一并固定。后面改变风险约束时，各方案从同一套选股资料出发。", "order": 0}, {"id": "C3e", "x": 357, "y": 2469, "s": 3, "l": ["原始信号选股", "不加主动风险优化"], "text": "原始信号选股 · 不加主动风险优化", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "直接按原分数挑股票，留下一个参照，供后面衡量风险调整带来的变化。", "order": 0}, {"id": "C3f", "x": 687, "y": 2469, "s": 3, "l": ["去除非目标风格", "用剩余分数重排"], "text": "去除非目标风格 · 用剩余分数重排", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "一条盈利信号也可能顺带偏爱大公司。扣除不想承担的风格影响后，再对剩余部分排一次名。", "order": 0}, {"id": "C3g", "x": 357, "y": 2567, "s": 3, "l": ["波动率惩罚", "降低高风险候选权重"], "text": "波动率惩罚 · 降低高风险候选权重", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "两只股票得分相近时，给波动较大的那只少分一些钱，观察这条限制带来的收益和风险变化。", "order": 0}, {"id": "C3h", "x": 687, "y": 2567, "s": 3, "l": ["组合优化", "原始分数与残差分数分开"], "text": "组合优化 · 原始分数与残差分数分开", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "分别把原分数和扣除风格后的分数交给组合模型，在相同预算内安排各只股票的权重。", "order": 0}, {"id": "C3i", "x": 522, "y": 2665, "s": 3, "l": ["理想成交假设失效", "缺行情时不能直接换仓"], "text": "理想成交假设失效 · 缺行情时不能直接换仓", "type": "review", "role": "观察与限制", "anchor": "", "info": "模型想卖出一只股票时，可能根本没有可用的成交价格。直接把旧仓换成新仓就会高估可执行性。", "order": 0}, {"id": "C3j", "x": 522, "y": 2763, "s": 3, "l": ["模拟真实成交约束", "持仓、现金与挂单跨期延续"], "text": "模拟真实成交约束 · 持仓、现金与挂单跨期延续", "type": "spine", "role": "主线", "anchor": "", "info": "一笔卖单若没成交，股票还在，卖出款也尚未到账。下一期必须从实际持仓和可用现金接着算。", "order": 0}, {"id": "C3k", "x": 357, "y": 2861, "s": 3, "l": ["可交易性", "停牌、涨跌停、容量与部分成交"], "text": "可交易性 · 停牌、涨跌停、容量与部分成交", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "逐笔检查停牌、价格限制和可成交数量。即使可以买卖，订单也可能只成交一部分。", "order": 0}, {"id": "C3l", "x": 687, "y": 2861, "s": 3, "l": ["归因", "目标偏离、费用与现金"], "text": "归因 · 目标偏离、费用与现金", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "对照原本想买的组合与最后买到的组合，分别追踪名单偏离、交易费用和剩余现金的影响。", "order": 0}, {"id": "C3m", "x": 522, "y": 2959, "s": 3, "l": ["E8 行业内选股", "每行业候选 30 只，最多选 8 只"], "text": "E8 行业内选股 · 每行业候选 30 只，最多选 8 只", "type": "spine", "role": "主线", "anchor": "", "info": "E8 是项目中一套行业内选股办法的名称。进入某个行业后，先看 30 只候选股，再从中最多选 8 只。", "order": 0}, {"id": "C3n", "x": 522, "y": 3057, "s": 3, "l": ["旧目标回放有局限", "重放持仓与重新选股分开报告"], "text": "旧目标回放有局限 · 重放持仓与重新选股分开报告", "type": "review", "role": "观察与限制", "anchor": "", "info": "用旧目标重新模拟成交，只能检验执行条件改变的影响。要评价新的选股方法，还要重新生成名单。", "order": 0}, {"id": "C4a", "x": 522, "y": 3261, "s": 4, "l": ["01 暴露历史重建", "日月频收益与最早可用时点"], "text": "01 暴露历史重建 · 日月频收益与最早可用时点", "type": "planbox", "role": "计划", "anchor": "", "info": "计划先逐日、逐月还原每只股票对各项风格的倾向，并记录数据最早能用于判断的时间。", "order": 0}, {"id": "C4b", "x": 522, "y": 3359, "s": 4, "l": ["02 可用性", "价格七项和全部十项"], "text": "02 可用性 · 价格七项和全部十项", "type": "planbox", "role": "计划", "anchor": "", "info": "把仅靠行情就能构造的七项特征，与加入其他资料后的十项特征分开，检查各自能覆盖哪些年份。", "order": 0}, {"id": "C4c", "x": 522, "y": 3457, "s": 4, "l": ["数据能否满足时点与覆盖？"], "text": "数据能否满足时点与覆盖？", "type": "planbox", "role": "计划", "anchor": "", "info": "只有在需要交易的股票上能及时得到数据，后续的风险比较才有共同基础。", "order": 0}, {"id": "C4d", "x": 357, "y": 3555, "s": 4, "l": ["不足则修复", "市值、行业和财务时点"], "text": "不足则修复 · 市值、行业和财务时点", "type": "planbox", "role": "计划", "anchor": "", "info": "覆盖不足时，先追查市值、行业分类和财报何时可用，避免缺少数据的股票悄悄从样本中消失。", "order": 0}, {"id": "C4e", "x": 687, "y": 3555, "s": 4, "l": ["03 设置三级基准", "无优化、静态与动态优化"], "text": "03 设置三级基准 · 无优化、静态与动态优化", "type": "planbox", "role": "计划", "anchor": "", "info": "计划保留三组参照，分别沿用原始权重、采用固定风险目标、随时间调整风险目标。", "order": 0}, {"id": "C4f", "x": 357, "y": 3653, "s": 4, "l": ["04 风格自身信号", "多期收益、波动与变化"], "text": "04 风格自身信号 · 多期收益、波动与变化", "type": "planbox", "role": "计划", "anchor": "", "info": "用不同长度的历史窗口，描述每种风格近期的涨跌、波动和变化速度。", "order": 0}, {"id": "C4g", "x": 687, "y": 3653, "s": 4, "l": ["同期市场状态", "收益、波动与严格滞后"], "text": "同期市场状态 · 收益、波动与严格滞后", "type": "planbox", "role": "计划", "anchor": "", "info": "同一风格在不同行情中可能表现不同。用于判断行情的资料也必须在决策时已经可见。", "order": 0}, {"id": "C4h", "x": 357, "y": 3751, "s": 4, "l": ["05 预测风格收益", "择时组合、协方差收缩"], "text": "05 预测风格收益 · 择时组合、协方差收缩", "type": "planbox", "role": "计划", "anchor": "", "info": "计划估计下一期各风格的回报，同时降低短样本里偶然相关对组合选择的影响。", "order": 0}, {"id": "C4i", "x": 687, "y": 3751, "s": 4, "l": ["06 条件风险", "指数加权估计协方差"], "text": "06 条件风险 · 指数加权估计协方差", "type": "planbox", "role": "计划", "anchor": "", "info": "最近的观测分量更高，以便风险估计能较快反映当前各风格一起波动的程度。", "order": 0}, {"id": "C4j", "x": 522, "y": 3849, "s": 4, "l": ["07 动态软目标", "预期方向、波动和估计误差"], "text": "07 动态软目标 · 预期方向、波动和估计误差", "type": "planbox", "role": "计划", "anchor": "", "info": "预测不够可靠时，只让组合适度靠近目标。偏离目标会有代价，同时保留实际交易所需的余地。", "order": 0}, {"id": "C4k", "x": 522, "y": 3947, "s": 4, "l": ["08 真实可行区间", "现有仓位与冻结订单"], "text": "08 真实可行区间 · 现有仓位与冻结订单", "type": "planbox", "role": "计划", "anchor": "", "info": "已有仓位和暂时无法成交的订单，会限制这次调仓能够达到的风格范围。", "order": 0}, {"id": "C4l", "x": 522, "y": 4045, "s": 4, "l": ["09 逐步消融", "只变风险、只变收益、联合"], "text": "09 逐步消融 · 只变风险、只变收益、联合", "type": "planbox", "role": "计划", "anchor": "", "info": "分别只换风险估计、只换收益预测、两者一起换，从中辨别改善来自哪一步。", "order": 0}, {"id": "C4m", "x": 522, "y": 4143, "s": 4, "l": ["10 逐因子启用", "收益和稳定性同时检验"], "text": "10 逐因子启用 · 收益和稳定性同时检验", "type": "planbox", "role": "计划", "anchor": "", "info": "逐项判断一个信号是否值得启用，既看平均收益，也观察这种改善能否跨期保留。", "order": 0}, {"id": "C4n", "x": 522, "y": 4241, "s": 4, "l": ["11 冻结后前瞻检验", "未通过则回退静态或无优化"], "text": "11 冻结后前瞻检验 · 未通过则回退静态或无优化", "type": "planbox", "role": "计划", "anchor": "", "info": "先固定方案再向前检验。若新数据不支持调整，就退回预先保留的简单方案。", "order": 0}, {"id": "C4o", "x": 522, "y": 4339, "s": 4, "l": ["暂缓扩展", "宏观交互、深度网络与全面中性"], "text": "暂缓扩展 · 宏观交互、深度网络与全面中性", "type": "planbox", "role": "计划", "anchor": "", "info": "宏观交互、更深的模型和全面对冲等想法在当时的计划中暂缓，图中保留它们的研究位置。", "order": 0}, {"id": "C5a", "x": 522, "y": 4543, "s": 5, "l": ["受控表达式语法", "约束字段、类型、深度与回看期"], "text": "受控表达式语法 · 约束字段、类型、深度与回看期", "type": "spine", "role": "主线", "anchor": "", "info": "开始让程序自行组合公式之前，先限定可用数据、运算方法、公式复杂度和最多能回看多久。", "order": 0}, {"id": "C5b", "x": 522, "y": 4641, "s": 5, "l": ["初始搜索与复现", "比较种子、深度、宽度"], "text": "初始搜索与复现 · 比较种子、深度、宽度", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "改变起始的随机抽样、公式嵌套层数和候选规模，检查搜索结果有多少依赖偶然的起点。", "order": 0}, {"id": "C5c", "x": 522, "y": 4739, "s": 5, "l": ["交叉、变异与早停", "观察小众结构流失"], "text": "交叉、变异与早停 · 观察小众结构流失", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "让公式交换片段或局部改写，表现好的留下。过早结束搜索，可能使暂时少见的公式结构消失。", "order": 0}, {"id": "C5d", "x": 357, "y": 4837, "s": 5, "l": ["适应度校准", "训练赢家能否延续？"], "text": "适应度校准 · 训练赢家能否延续？", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "适应度是搜索时给公式的成绩。将训练期高分的公式放到后来的月份，才能检查这个分数的预测能力。", "order": 0}, {"id": "C5e", "x": 687, "y": 4837, "s": 5, "l": ["搜索空间", "局部结构与相似候选"], "text": "搜索空间 · 局部结构与相似候选", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "看起来不同的表达式可能只替换了一个窗口长度。清点共享结构，能判断搜索范围有多大。", "order": 0}, {"id": "C5f", "x": 522, "y": 4935, "s": 5, "l": ["跨深度与跨期复验", "识别候选集合比点名赢家容易"], "text": "跨深度与跨期复验 · 识别候选集合比点名赢家容易", "type": "review", "role": "观察与限制", "anchor": "", "info": "找出一批平均更有希望的候选，和提前认准其中最好的几条，是难度不同的两件事。", "order": 0}, {"id": "C5g", "x": 522, "y": 5033, "s": 5, "l": ["十年历史重建", "360 次搜索与时序切分"], "text": "十年历史重建 · 360 次搜索与时序切分", "type": "spine", "role": "主线", "anchor": "", "info": "将十年历史切成先后相接的研究区间，保留每轮搜索当时找到的候选公式。", "order": 0}, {"id": "C5h", "x": 357, "y": 5131, "s": 5, "l": ["样本外重排", "只使用已经结算的标签"], "text": "样本外重排 · 只使用已经结算的标签", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "每到一个月末，只根据已经走完观察期的历史成绩重排公式。仍需未来收益才能算出的成绩要留到以后。", "order": 0}, {"id": "C5i", "x": 687, "y": 5131, "s": 5, "l": ["同预算反证", "随机生成与空模型"], "text": "同预算反证 · 随机生成与空模型", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "给随机生成公式的方法相同的尝试次数，并加入不含有效预测信息的参照，检查大量尝试本身的作用。", "order": 0}, {"id": "C5j", "x": 522, "y": 5229, "s": 5, "l": ["历史适应度识别力弱", "重跑规模不能消除筛选偏差"], "text": "历史适应度识别力弱 · 重跑规模不能消除筛选偏差", "type": "review", "role": "观察与限制", "anchor": "", "info": "训练期的高分未必能辨认后来的赢家。增加同类搜索次数仍然会反复选中历史上碰巧表现好的公式。", "order": 0}, {"id": "C5k", "x": 522, "y": 5327, "s": 5, "l": ["尾部研究", "好尾命中与坏尾风险"], "text": "尾部研究 · 好尾命中与坏尾风险", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "一份名单里既可能多了几条特别优秀的公式，也可能多了几条很差的。两端需要分开统计。", "order": 0}, {"id": "C5l", "x": 522, "y": 5425, "s": 5, "l": ["命中更多优胜者", "不保证候选集合均值改善"], "text": "命中更多优胜者 · 不保证候选集合均值改善", "type": "review", "role": "观察与限制", "anchor": "", "info": "多挑中几位赢家，名单的平均水平仍可能下降。其余成员的表现同样会进入平均数。", "order": 0}, {"id": "C5m", "x": 522, "y": 5523, "s": 5, "l": ["保留候选库与家族", "停止用进化代数替代独立验证"], "text": "保留候选库与家族 · 停止用进化代数替代独立验证", "type": "spine", "role": "主线", "anchor": "", "info": "后续研究保留所有可追溯的候选及其家族，再用新的月份评价，避免只按搜索过程中的名次下判断。", "order": 0}, {"id": "C6a", "x": 522, "y": 5727, "s": 6, "l": ["候选按时点入库", "按家族隔离相似表达式"], "text": "候选按时点入库 · 按家族隔离相似表达式", "type": "spine", "role": "主线", "anchor": "", "info": "每条公式从当时真正可用的日期进入候选库，结构相似的公式归组，方便将近似版本一起留出检验。", "order": 0}, {"id": "C6b", "x": 522, "y": 5825, "s": 6, "l": ["生命周期", "存活、退出与替换"], "text": "生命周期 · 存活、退出与替换", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "追踪一条公式何时进入名单、连续用了多久、为何退出。区分主动换人和因缺失被迫补位。", "order": 0}, {"id": "MD4_1", "x": 522, "y": 5923, "s": 6, "l": ["效力曲线中的噪声", "边际似然与真值对照"], "text": "效力曲线中的噪声 · 边际似然与真值对照", "type": "basebox", "role": "方法分篇", "anchor": "c2", "info": "模拟里把噪声参数交给模型，八种场景的端点误差都下降了。换成最简单的静态估计来比，七种场景仍然落后。两次比较中，变的是对手，也变了我们对降噪作用的判断。", "order": 0}], "stages": [[0, 0, "行业因子与市场状态", "在相同的行业组合里，分开观察挑选行业和保留现金各自的作用。"], [15, 1086, "财报何时可见", "按当时能查到的成分和财报重建历史，避免事后信息混入。"], [29, 2074, "行业内选股与交易", "固定每个行业能用的资金，考察行业内部如何选股票、怎样成交。"], [43, 3160, "风险配置设想 · 计划", "这是当年的风险配置计划。图上的先后关系不代表这些试验都已完成。"], [58, 4442, "自动搜索因子公式", "程序可以生成许多候选公式，随后要在新时期检查筛选能力。"], [71, 5626, "从筛选因子到持仓", "先挑出因子，再用这些因子给行业排序，最后检查账户买到了什么。"]], "paths": [["C1a", "C1b", "M522 133C522 149 522 149 522 165", false], ["C1b", "C1c", "M522 231C522 247 522 247 522 263", false], ["C1c", "C1d", "M522 329C522 345 357 345 357 361", false], ["C1d", "C1f", "M357 427C357 443 522 443 522 459", false], ["C1c", "C1e", "M522 329C522 345 687 345 687 361", false], ["C1e", "C1f", "M687 427C687 443 522 443 522 459", false], ["C1f", "C1g", "M522 525C522 541 357 541 357 557", false], ["C1g", "C1i", "M357 623C357 639 192 639 192 655", false], ["C1f", "C1h", "M522 525C522 541 687 541 687 557", false], ["C1h", "C1j", "M687 623C687 639 522 639 522 655", false], ["C1h", "C1k", "M687 623C687 639 852 639 852 655", false], ["C1k", "C1l", "M852 721C852 737 357 737 357 753", false], ["C1l", "C1n", "M357 819C357 835 522 835 522 851", false], ["C1k", "C1m", "M852 721C852 737 687 737 687 753", false], ["C1m", "C1n", "M687 819C687 835 522 835 522 851", false], ["C1n", "C1o", "M522 917C522 933 522 933 522 949", false], ["C2a", "C2b", "M522 1219C522 1235 357 1235 357 1251", false], ["C2b", "C2d", "M357 1317C357 1333 522 1333 522 1349", false], ["C2a", "C2c", "M522 1219C522 1235 687 1235 687 1251", false], ["C2c", "C2d", "M687 1317C687 1333 522 1333 522 1349", false], ["C2d", "C2e", "M522 1415C522 1431 357 1431 357 1447", false], ["C2d", "C2f", "M522 1415C522 1431 687 1431 687 1447", false], ["C2f", "C2g", "M687 1513C687 1529 357 1529 357 1545", false], ["C2g", "C2i", "M357 1611C357 1627 522 1627 522 1643", false], ["C2f", "C2h", "M687 1513C687 1529 687 1529 687 1545", false], ["C2h", "C2i", "M687 1611C687 1627 522 1627 522 1643", false], ["C2i", "C2j", "M522 1709C522 1725 357 1725 357 1741", false], ["C2j", "C2l", "M357 1807C357 1823 357 1823 357 1839", false], ["C2i", "C2k", "M522 1709C522 1725 687 1725 687 1741", false], ["C2k", "C2l", "M687 1807C687 1823 357 1823 357 1839", false], ["C2l", "C2n", "M357 1905C357 1921 522 1921 522 1937", false], ["C2f", "C2m", "M687 1513V1524H1030V1828H687V1839", false], ["C3a", "C3b", "M522 2207C522 2223 522 2223 522 2239", false], ["C3b", "C3c", "M522 2305C522 2321 357 2321 357 2337", false], ["C3a", "C3d", "M522 2207V2218H1030V2326H687V2337", false], ["C3d", "C3e", "M687 2403C687 2419 357 2419 357 2435", false], ["C3e", "C3g", "M357 2501C357 2517 357 2517 357 2533", false], ["C3d", "C3f", "M687 2403C687 2419 687 2419 687 2435", false], ["C3f", "C3h", "M687 2501C687 2517 687 2517 687 2533", false], ["C3c", "C3h", "M357 2403V2414H14V2522H687V2533", false], ["C3g", "C3i", "M357 2599C357 2615 522 2615 522 2631", false], ["C3h", "C3i", "M687 2599C687 2615 522 2615 522 2631", false], ["C3i", "C3j", "M522 2697C522 2713 522 2713 522 2729", false], ["C3j", "C3k", "M522 2795C522 2811 357 2811 357 2827", false], ["C3k", "C3m", "M357 2893C357 2909 522 2909 522 2925", false], ["C3j", "C3l", "M522 2795C522 2811 687 2811 687 2827", false], ["C3l", "C3m", "M687 2893C687 2909 522 2909 522 2925", false], ["C3m", "C3n", "M522 2991C522 3007 522 3007 522 3023", false], ["C4a", "C4b", "M522 3293C522 3309 522 3309 522 3325", false], ["C4b", "C4c", "M522 3391C522 3407 522 3407 522 3423", false], ["C4c", "C4d", "M522 3489C522 3505 357 3505 357 3521", false], ["C4c", "C4e", "M522 3489C522 3505 687 3505 687 3521", false], ["C4e", "C4f", "M687 3587C687 3603 357 3603 357 3619", false], ["C4f", "C4h", "M357 3685C357 3701 357 3701 357 3717", false], ["C4e", "C4g", "M687 3587C687 3603 687 3603 687 3619", false], ["C4g", "C4i", "M687 3685C687 3701 687 3701 687 3717", false], ["C4h", "C4j", "M357 3783C357 3799 522 3799 522 3815", false], ["C4i", "C4j", "M687 3783C687 3799 522 3799 522 3815", false], ["C4j", "C4k", "M522 3881C522 3897 522 3897 522 3913", false], ["C4k", "C4l", "M522 3979C522 3995 522 3995 522 4011", false], ["C4l", "C4m", "M522 4077C522 4093 522 4093 522 4109", false], ["C4m", "C4n", "M522 4175C522 4191 522 4191 522 4207", false], ["C4n", "C4o", "M522 4273C522 4289 522 4289 522 4305", false], ["C5a", "C5b", "M522 4575C522 4591 522 4591 522 4607", false], ["C5b", "C5c", "M522 4673C522 4689 522 4689 522 4705", false], ["C5c", "C5d", "M522 4771C522 4787 357 4787 357 4803", false], ["C5d", "C5f", "M357 4869C357 4885 522 4885 522 4901", false], ["C5b", "C5e", "M522 4673V4684H1030V4792H687V4803", false], ["C5e", "C5f", "M687 4869C687 4885 522 4885 522 4901", false], ["C5f", "C5g", "M522 4967C522 4983 522 4983 522 4999", false], ["C5g", "C5h", "M522 5065C522 5081 357 5081 357 5097", false], ["C5h", "C5j", "M357 5163C357 5179 522 5179 522 5195", false], ["C5g", "C5i", "M522 5065C522 5081 687 5081 687 5097", false], ["C5i", "C5j", "M687 5163C687 5179 522 5179 522 5195", false], ["C5j", "C5k", "M522 5261C522 5277 522 5277 522 5293", false], ["C5k", "C5l", "M522 5359C522 5375 522 5375 522 5391", false], ["C5l", "C5m", "M522 5457C522 5473 522 5473 522 5489", false], ["C6a", "C6b", "M522 5759C522 5775 522 5775 522 5791", false], ["C1n", "C2a", "M522 917V928H14V1142H522V1153", true], ["C2n", "C3a", "M522 2003V2014H14V2130H522V2141", true], ["C3m", "C4a", "M522 2991V3002H14V3216H522V3227", true], ["C1c", "C5a", "M522 329V340H14V4498H522V4509", true], ["C5m", "C6a", "M522 5555V5566H14V5682H522V5693", true], ["C6b", "MD4_1", "M522 5857C522 5873 522 5873 522 5889", false]]}</script><script>(()=>{const $=id=>document.getElementById(id),many=sel=>Array.from(document.querySelectorAll(sel)),panel=$('panel')
+function tab(key){
+ for(let name of ['toc','charts','terms']){$(name).hidden=key!==name;$('btn-'+name).setAttribute('aria-selected',String(key===name))}
+ panel.scrollTop=0
+}
+for (const button of many('[data-tab]'))button.addEventListener('click',()=>{tab(button.dataset.tab);if(!panel.open)panel.showModal();panel.scrollTop=0})
+$('exit').addEventListener('click',()=>panel.close())
+panel.addEventListener('click',e=>{if(e.target.closest('a'))panel.close();if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}})
+function anchored(){const el=$(location.hash.slice(1));if(el?.closest("details")){el.closest("details").open=true;requestAnimationFrame(()=>el.scrollIntoView())}}
+addEventListener('hashchange',anchored);anchored()
+const size=$('size');let large=false;size.onclick=()=>{large=!large;document.documentElement.style.setProperty('--size',large?'18px':'16px');size.setAttribute('aria-pressed',String(large));size.title=large?'恢复字号':'放大字号';size.setAttribute('aria-label',size.title);size.querySelector('span').innerHTML=large?'A<i>−</i>':'A<i>＋</i>';update()}
+function markScroll(){for(let scroller of many('.sc')){const cap=scroller.previousElementSibling,wide=scroller.scrollWidth>scroller.clientWidth+3;scroller.toggleAttribute('data-can-scroll',wide);if(!scroller.closest('details')&&cap?.classList.contains('cap'))cap.toggleAttribute('data-scroll',wide)}}
+if('ResizeObserver' in window){let observer=new ResizeObserver(markScroll);observer.observe($('article'))}
+markScroll();addEventListener('load',markScroll);addEventListener('resize',markScroll);const nav=many('.rail a'),groups=nav.map(l=>$(l.hash.slice(1)));let queue=false,last=-1;
+function update(){queue=false;let n=0,h=Math.max(1,document.documentElement.scrollHeight-innerHeight),f=Math.min(1,Math.max(0,scrollY/h));$('bar').style.transform='scaleX('+f+')'
+groups.forEach((g,i)=>{if(g.getBoundingClientRect().top<=Math.min(210,innerHeight*.26))n=i});if(f>.998)n=groups.length-1;if(n!==last){nav.forEach((l,i)=>i===n?l.setAttribute('aria-current','location'):l.removeAttribute('aria-current'));last=n}}
+function req(){if(!queue){queue=true;requestAnimationFrame(update)}}
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);document.addEventListener('toggle',req,true);addEventListener('load',req);update()})();
+;(()=>{const $=id=>document.getElementById(id);if(!$('space'))return;
+const {nodes,paths,stages,width,height,code,focus}=JSON.parse($('gene').textContent),box=$('space'),world=$('world'),grow=$('grow'),P=$('play'),pick=$('stages'),end=nodes.length,D=new Map(nodes.map((n,i)=>[n.id,i])),levels=[...new Set(nodes.map(n=>n.y))],last=levels.length,ns="http://www.w3.org/2000/svg"
+let x=0,y=0,k=1,frame=last,active=focus,clock=null,free=false,points=new Map(),pressed,skip=false
+function make(tag,attrs,p,txt){let el=document.createElementNS(ns,tag);for(let a in attrs)el.setAttribute(a,attrs[a]);p.append(el);if(txt)el.textContent=txt;return el}
+const edges=paths.map(([a,b,d,cross])=>make("path",{d,"class":"wire"+(cross?' cross':'')+(nodes[D.get(b)].anchor?' now':''),"marker-end":"url(#tip)"},world))
+const headings=stages.map(([i,z,name,note],j)=>{let g=make('g',{},world);make('text',{x:522,y:z+23,'text-anchor':'middle',class:'tagstage'},g,String(j+1).padStart(2,'0')+'   /   '+name);make('text',{x:522,y:z+48,'text-anchor':'middle',class:'gsub'},g,note);return g})
+let list=nodes.map((n,i)=>{let g=make('g',{transform:'translate('+n.x+' '+n.y+')',class:'n '+n.type+(n.anchor?' current':''),tabindex:0,'data-id':n.id,role:'button','aria-label':n.l.join('，')},world);make('title',{},g,n.text);make('rect',{x:-150,y:-31,width:300,height:62,rx:8},g)
+n.l.forEach((s,j)=>{let el=make('text',{x:n.anchor?-14:0,y:n.l.length===1?6:(j?18:-5),'text-anchor':'middle',class:j?'sub':'key'},g,s);const limit=n.anchor?209:280;if(el.getComputedTextLength()>limit){el.setAttribute('textLength',String(limit));el.setAttribute('lengthAdjust','spacingAndGlyphs')}})
+if(n.anchor){g.style.setProperty('--delay',Math.min(.6,n.order*.18)+'s');make('rect',{x:113,y:-21,width:56,height:42,rx:6,class:'tag'},g);make('text',{x:141,y:6,class:'tagtext','text-anchor':'middle'},g,code)}
+g.addEventListener('click',()=>{if(skip)return;stop();select(i);free=false;render()});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stop();select(i);render()}});g.addEventListener('focus',()=>{if(!points.size&&g.matches(':focus-visible')){stop();center(n);render()}})
+return g})
+function select(i){let n=nodes[i];active=n.id;$('nTitle').textContent=(n.anchor?code+' 本篇 · '+n.role+' · ':n.role+' · ')+n.l[0];$('nText').textContent=n.info;$('inside').hidden=!n.anchor;const address={"C1a":["A1","c1"],"C1b":["A1","c2"],"C1c":["A1","c2"],"C1d":["A1","c3"],"C1e":["A1","r3"],"C1f":["A1","c6"],"C1g":["A2","c3"],"C1h":["A3","c2"],"C1i":["A2","r4"],"C1j":["A3","c4"],"C1k":["A4","c1"],"C1l":["A4","c2"],"C1m":["A4","c3"],"C1n":["A4","r2"],"C1o":["A4","r3"],"C2a":["B1","r3"],"C2b":["B1","c3"],"C2c":["B1","c1"],"C2d":["B1","r1"],"C2e":["B1","c6"],"C2f":["B3","c2"],"C2g":["B3","c4"],"C2h":["B3","c3"],"C2i":["B3","r2"],"C2j":["B3","r4"],"C2k":["B3","r3"],"C2l":["B3","r4"],"C2m":["B4","r1"],"C2n":["B3","c6"],"C3a":["B5","c1"],"C3b":["B5","c2"],"C3c":["B5","r2"],"C3d":["B5","r2"],"C3e":["B5","c3"],"C3f":["B5","r2"],"C3g":["B5","r2"],"C3h":["B5","r2"],"C3i":["B5","c4"],"C3j":["B5","r3"],"C3k":["B5","r3"],"C3l":["B5","c4"],"C3m":["B5","r4"],"C3n":["B5","c6"],"C4a":["B6","c2"],"C4b":["B6","c2"],"C4c":["B6","c2"],"C4d":["B6","c2"],"C4e":["B6","c2"],"C4f":["B6","c3"],"C4g":["B6","c3"],"C4h":["B6","c3"],"C4i":["B6","c3"],"C4j":["B6","c4"],"C4k":["B6","c4"],"C4l":["B6","c5"],"C4m":["B6","c6"],"C4n":["B6","c6"],"C4o":["B6","c6"],"C5a":["C1","c1"],"C5b":["C1","r1"],"C5c":["C1","r4"],"C5d":["C2","c3"],"C5e":["C3","c3"],"C5f":["C3","r2"],"C5g":["C5","c3"],"C5h":["C5","r2"],"C5i":["C7","c4"],"C5j":["C5","r3"],"C5k":["C6","c3"],"C5l":["C6","c4"],"C5m":["C7","r4"]}[n.id],link=$('inside');if(n.anchor){link.href='#'+n.anchor;link.textContent='读这一段 →'}else if(address){link.hidden=false;link.href='industry-rotation-'+address[0].toLowerCase()+'.html#'+address[1];link.textContent='回读 '+address[0]+' →'}}
+const W=()=>box.clientWidth,H=()=>box.clientHeight
+function center(n,ratio=.53){x=W()/2-k*n.x;y=H()*ratio-k*n.y}
+function stageat(){let yy=(H()/2-y)/k;return Math.max(1,stages.filter(([i,z])=>z<yy).length)}
+function render(){let mx=(W()-width*k)/2;x=mx>0?mx:Math.min(30,Math.max(2*mx-30,x));y=Math.min(H()*.32,Math.max(H()-k*(levels[frame-1]+54),y));world.setAttribute('transform','translate('+x+' '+y+') scale('+k+')')
+let upto=nodes.findLastIndex(n=>n.y<=levels[frame-1]);grow.value=frame;$('step').textContent=(upto+1)+' / '+end;pick.value=free?stageat():nodes[D.get(active)].s;$('reset').textContent=Math.round(100*k)+'%'
+list.forEach((el,i)=>{el.style.display=i<=upto?'':'none';el.classList.toggle('chosen',nodes[i].id===active)})
+edges.forEach((el,i)=>el.style.display=D.get(paths[i][1])<=upto?'':'none');headings.forEach((el,j)=>el.style.display=stages[j][0]<=upto?'':'none')
+}
+function stop(){clearInterval(clock);clock=null;P.textContent=frame===last?'▶ 从头播放':'▶ 继续播放'}
+function here(){frame=last;stop();free=false;k=Math.min(1.12,Math.max(.82,W()/878,W()<570?Math.min(W()/350,H()/400):0),H()/395);center(nodes[D.get(focus)],W()<570?.865:.84);select(D.get(focus));render()}
+function show(f){free=false;frame=Math.min(Math.max(f,1),last);let i=nodes.findLastIndex(n=>n.y<=levels[frame-1]),n=nodes[i];if(W()>620)k=Math.max(.65,Math.min(W()/1030,1.06));else k=Math.max(.34,Math.min(.84,W()/1030));center({...n,x:522},.73);select(i);render();if(frame===last)here()}
+function start(){if(clock){stop();return}if(last===1){here();return}if(frame===last)show(1);P.textContent='Ⅱ 暂停';clock=setInterval(()=>show(frame+1),document.defaultView.matchMedia('(prefers-reduced-motion:reduce)').matches?850:420)}
+grow.max=last;grow.oninput=()=>{stop();show(+grow.value);stop()};P.onclick=start;$('here').onclick=here;pick.onchange=()=>{const s=+pick.value;frame=last;stop();free=false;k=Math.min(1.08,Math.max(.72,W()/1044));if(W()<620)k=Math.max(.25,W()/1044);let i=stages[s-1][0];select(i);center(nodes[i],.24);render()}
+function zoom(f,a=W()/2,b=H()/2){stop();free=true;let m=Math.min(2.8,Math.max(.23,k*f));x=a-(a-x)*m/k;y=b-(b-y)*m/k;k=m;render()}
+$('minus').onclick=()=>zoom(1/1.23);$('plus').onclick=()=>zoom(1.23);$('reset').onclick=()=>zoom((W()/1044)/k)
+box.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&!$('tree').classList.contains('big'))return;e.preventDefault();let b=box.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.002),e.clientX-b.left,e.clientY-b.top)},{passive:false})
+function pair(){let [p,q]=Array.from(points.values());return q?[(p[0]+q[0])/2,(p[1]+q[1])/2,Math.hypot(p[0]-q[0],p[1]-q[1])]:[...p,1]}
+box.addEventListener('pointerdown',e=>{if(e.button!==0)return;stop();points.set(e.pointerId,[e.clientX,e.clientY]);e.target.setPointerCapture(e.pointerId);skip=points.size>1;pressed=pair()})
+box.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;let [a,b,d]=pair();points.set(e.pointerId,[e.clientX,e.clientY]);let [u,v,r]=pair();if(Math.abs(u-pressed[0])+Math.abs(v-pressed[1])>4)skip=true;if(!skip)return;free=true;x+=u-a;y+=v-b;if(points.size===2){const bb=box.getBoundingClientRect();zoom(r/Math.max(d,1),u-bb.left,v-bb.top)}else render()})
+for(let name of ['pointerup','pointercancel','lostpointercapture'])box.addEventListener(name,e=>{points.delete(e.pointerId);if(points.size)pressed=pair()})
+box.addEventListener('keydown',e=>{let a=e.key;if(a==='+'||a==='='||a==='-'){zoom(a==='-'?1/1.2:1.2)}else if(a==='Home'){show(1);stop()}else if(a==='End')here();else if(a.startsWith('Arrow')){stop();free=true;x+=a==='ArrowLeft'?80:a==='ArrowRight'?-80:0;y+=a==='ArrowUp'?80:a==='ArrowDown'?-80:0;render()}else return;e.preventDefault()})
+function pop(){let on=$('tree').classList.toggle('big');$('pop').textContent=on?'退出全屏 ×':'全屏查看 ⤢';$('pop').setAttribute('aria-pressed',String(on));document.body.classList.toggle('treeopen',on);$('pop').focus({preventScroll:true})}
+$('pop').onclick=pop;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tree').classList.contains('big'))pop()})
+$('inside').addEventListener('click',()=>{if($('tree').classList.contains('big'))pop()})
+new ResizeObserver(()=>{if(!free&&active===focus&&frame===last)here();else{center(nodes[D.get(active)]);render()}}).observe(box)
+here()
+if('IntersectionObserver' in window){let vis=new IntersectionObserver(es=>{if(es.some(v=>v.isIntersecting)){box.classList.add('arrived');vis.disconnect()}},{threshold:.15});vis.observe(box)}
+})();</script><script src="../profile.js"></script><script src="../columns.js"></script><script>(()=>{
+ const root=document.documentElement,btn=document.querySelector('#night'),mark=document.querySelector('#studyMark');
+ const study=columns.flatMap(c=>c.studies).find(c=>location.pathname.endsWith('/'+c.slug+'.html'));
+ if(!study)return;
+ const owner=columns.find(c=>c.studies.includes(study));
+ const active=owner.studies.filter(s=>s.slug && !['pending','planned'].includes(s.status));
+ const at=active.indexOf(study);
+ const nav=document.createElement('nav');nav.className='neighbors';nav.setAttribute('aria-label','相邻手札');
+ for(const delta of [-1,1]){
+  const n=active[at+delta];if(!n)continue;
+  const a=document.createElement('a'),tag=document.createElement('small');
+  a.href=encodeURIComponent(n.slug)+'.html';a.className=delta<0?'prev':'next';
+  tag.textContent=(delta<0?'← 上一篇':'下一篇 →')+'　'+n.code;
+  a.append(tag,n.title);nav.append(a)
+ }
+ if(nav.children.length)document.querySelector('footer').before(nav);
+ const key='paper.'+study.slug;
+ const pref=(k,v)=>{try{if(v!==undefined)localStorage.setItem('viridis.'+k,v);else return localStorage.getItem('viridis.'+k)}catch{}}
+ const setMode=(night)=>{
+  const dark=night==='1';
+  root.toggleAttribute('data-night',dark);
+  btn.setAttribute('aria-label',dark?'浅色模式':'深色模式');
+  btn.title=btn.getAttribute('aria-label');
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dark?'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5':'M20.6 14A8.9 8.9 0 0 1 10 3.4 8.9 8.9 0 1 0 20.6 14Z')+'"/></svg>'
+ };
+ const setMark=(active)=>{
+  mark.setAttribute('aria-pressed',active);mark.title=active?'移除书签':'夹入书签';mark.setAttribute('aria-label',mark.title)
+ };
+ const sync=()=>{setMode(pref('night'));setMark(pref(key)==='1')};
+ document.querySelector('.signature').textContent=author.name||author.alias;
+ document.querySelector('.brand-link span').textContent=author.alias||author.name;
+ btn.onclick=()=>{let v=root.hasAttribute('data-night')?'0':'1';pref('night',v);setMode(v)};
+ mark.onclick=()=>{let active=mark.getAttribute('aria-pressed')!=='true';pref(key,active?'1':'0');setMark(active)};
+ window.addEventListener('pageshow',sync);window.addEventListener('storage',sync);sync();
+})();</script><script>(()=>{
+ const art=document.getElementById('article'),folds=[...art.querySelectorAll('details.proof')];
+ if(!folds.length||!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
+ const modal=document.createElement('dialog');modal.className='model-window';modal.setAttribute('aria-labelledby','model-name');
+ modal.innerHTML='<div class="model-bar"><div><small id="model-key"></small><h3 id="model-name"></h3></div><button type="button" id="model-x" aria-label="关闭窗口" autofocus>关闭　×</button></div>';
+ art.append(modal);
+ const title=modal.querySelector('#model-name'),label=modal.querySelector('#model-key'),close=modal.querySelector('#model-x');
+ const code=art.ownerDocument.querySelector('.overline b').textContent;
+ let origin,content,activeFold;
+ function open(fold,from){
+  if(modal.open)return;
+  const s=fold.querySelector('summary');title.textContent=s.textContent;
+  label.textContent=code+'　/　'+(fold.dataset.kind||'推导与核查');
+  origin=from;activeFold=fold;content=fold.querySelector('.proof-body');
+  modal.append(content);modal.showModal();modal.scrollTop=0;close.focus({preventScroll:true});
+  for(const el of modal.querySelectorAll('.sc')){
+   const wide=el.scrollWidth>el.clientWidth+2;
+   el.toggleAttribute('data-can-scroll',wide);
+   if(el.previousElementSibling?.classList.contains('cap'))el.previousElementSibling.toggleAttribute('data-scroll',wide)
+  }
+ }
+ close.onclick=()=>modal.close();
+ modal.addEventListener('click',e=>{
+  if(e.target!==modal)return;
+  const r=modal.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
+ });
+ modal.addEventListener('close',()=>{
+  if(content){activeFold.append(content);content=null}
+  if(origin?.isConnected)origin.focus({preventScroll:true});
+  if(location.hash.startsWith('#model-')){
+   try{history.replaceState(null,'','#parameters')}catch{}
+  }
+ });
+ const isNetwork=['B4.1','B4','E2'].includes(code);
+ for(const [i,fold] of folds.entries()){
+  const s=fold.querySelector('summary');
+  fold.id='detail-'+(i+1);
+  const isParam=isNetwork&&/试跑|参数|设置|配置|种子|规格|轮次|日志|训练|架构|模型|消融|通道|层宽|时序|注意力|卷积|样本|拟合|读数|GRU|LSTM|TCN|网络|输入|优化|滚动|切分/i.test(s.textContent);
+  if(isParam)fold.dataset.kind='模型与训练记录';
+  s.setAttribute('aria-haspopup','dialog');
+  s.addEventListener('click',ev=>{if(fold.open)return;ev.preventDefault();open(fold,s)});
+ }
+ if(isNetwork){
+  const opts=folds.filter(x=>x.dataset.kind);
+  if(opts.length){
+   const box=document.createElement('div');box.id='parameters';box.className='specs';
+   const select=document.createElement('select');select.setAttribute('aria-label','选择模型参数或训练记录');
+   for(const [i,f] of opts.entries())select.add(new Option(f.querySelector('summary').textContent,String(i)));
+   const first=opts.findIndex(f=>f.querySelector('summary').textContent.match(code==='B4.1'?/^首版 GRU · 两列日线 ·/:code==='B4'?/^加法直连与残差感知机 ·/:/^SMALL_TCN/));
+   if(first>=0)select.selectedIndex=first;
+   const btn=document.createElement('button');btn.type='button';btn.textContent='查看参数 ↗';btn.setAttribute('aria-haspopup','dialog');
+   btn.onclick=()=>open(opts[+select.value],btn);
+   box.append(select,btn);art.querySelector('#recap').before(box);
+   const a=document.createElement('a');a.textContent='模型参数 ↓';a.href='#parameters';a.className='spec-link';
+   document.querySelector('.mast .meta').append(a);
+   function viewModel(){
+    const target=location.hash.match(/^#model-(\d+)$/);
+    if(!target||modal.open)return;
+    const entry=folds[+target[1]-1],i=opts.indexOf(entry);
+    if(i<0)return;
+    select.selectedIndex=i;
+    open(entry,btn);
+   }
+   addEventListener('hashchange',viewModel);viewModel()
+  }
+ }
+})();</script></body></html>
