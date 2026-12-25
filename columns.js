@@ -929,6 +929,16 @@ const columns = [
       mode: 'study',
       periodLabel: '研究时间',
       keywords: '指数复制 中证全指 相对多空 可卖股数 过夜库存 股息 月末权重 现金 缺失权重 T+1'
+    }, {
+      slug: 'daily-long-short-a2',
+      code: 'A2',
+      volume: 'A',
+      status: 'local',
+      title: '中证全指日频复制的跟踪误差与减持约束',
+      researchPeriod: '2026 年 12 月 25 日',
+      mode: 'study',
+      periodLabel: '研究时间',
+      keywords: '中证全指 日频复制 T+1 跟踪误差 减持约束 可售库存 资金规模 最低佣金 整手 交易成本 压力日 低配额度 五期权重 5 亿元 A3'
     }]
   },
 ];

@@ -367,16 +367,16 @@ function volumeSearch(bar,group,track,d){
   empty.textContent=empty.hidden?'':'没有匹配的文章'
  }
  box.addEventListener('input',apply);
- if(location.protocol!=='file:'&&rows.length===1){
-  box.addEventListener('focus',async()=>{
-   const row=rows[0];
-   try{
+ if(location.protocol!=='file:'&&rows.length>0){
+  box.addEventListener('focus',()=>{
+   // Load each article independently so a slow or unavailable page never hides other matches.
+   Promise.allSettled(rows.map(async row=>{
     const res=await fetch(row.link.href);
     if(!res.ok)return;
     const doc=new DOMParser().parseFromString(await res.text(),'text/html');
     row.text+=norm(doc.querySelector('article')?.textContent||'');
     if(box.isConnected&&box.value)apply()
-   }catch{/* Local title and keyword matching remains available offline. */}
+   }))
   },{once:true})
  }
 }
