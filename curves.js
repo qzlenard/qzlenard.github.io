@@ -49,10 +49,10 @@ function martingalePlate(){
  const first=document.createElement('canvas');first.width=first.height=760;
  let cached=null,replayKey=null;
  const scheme=dark=>{
-  const ink=dark?'#9bdfb9':'#074c3d',gold=dark?'#ffd582':'#b5741e';
-  const pale=dark?[62,107,91]:[251,249,225],deep=dark?[9,46,40]:[8,83,65];
+  const ink=dark?'#d1d4df':'#343946',gold=dark?'#ffd582':'#b5741e';
+  const pale=dark?[103,108,123]:[248,248,247],deep=dark?[35,38,49]:[55,60,73];
   const colors=Array.from({length:161},(_,i)=>'rgb('+pale.map((v,j)=>Math.round(v+(deep[j]-v)*i/160)).join(',')+')');
-  return {ink,gold,colors,edge:dark?'#91dbb2':'#095741',paper:dark?'#102c25':'#fefbf1'}
+  return {ink,gold,colors,edge:dark?'#c6cad7':'#434958',paper:dark?'#23252c':'#f5f5f4'}
  };
  const palettes=[scheme(false),scheme(true)];
  const surface=document.createElement('canvas');surface.width=surface.height=760;

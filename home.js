@@ -2,7 +2,8 @@
 const notes=$('#entries');
 $('#close').innerHTML=icon('close');
 document.title='Notes on Randomness — '+(author.name||author.alias);
-const data=columns;
+const data=columnShelves.flatMap(c=>c.books);
+const bookNumber=i=>columnCodes.get(data[i].slug);
 const compactPlate=matchMedia('(max-width:860px)');
 compactPlate.addEventListener('change',()=>{if(reduced.matches)plateFrame()});
 // Calendar illustration only. Each index stays on the same spoke all year.
@@ -216,6 +217,279 @@ function deviationPlate(){
  }
 }
 
+// A projected stack of four clock faces. Angles indicate sequence, not measured delays.
+const dialAngles=[-2.9,-1.07,.34,2.06,3.53];
+function clockPoint(layer,a,r=1){
+ return [380+283*r*cos(a),154+150*layer+79*r*sin(a)]
+}
+// One continuous signal traverses a rim, drops to the next, then follows its scale.
+const clockSteps=60,sweepSteps=48;
+function clockTrace(){
+ const points=[];
+ for(let k=0;k<4;k++){
+  const start=dialAngles[k],end=dialAngles[k+1];
+  for(let step=0;step<=sweepSteps;step++)
+   points.push(clockPoint(k,mix(start,end,step/sweepSteps),.79));
+  if(k<3)for(let step=sweepSteps+1;step<clockSteps;step++)
+   points.push(clockPoint(k+(step-sweepSteps)/(clockSteps-sweepSteps),end,.79))
+ }
+ return points
+}
+function clockCover(){
+ const at=p=>p.map(x=>x.toFixed(2)).join(',');
+ let face='<path d="M380 23V736" stroke-width="3" stroke-dasharray="6 10"/>';
+ for(let k=0;k<4;k++){
+  const y=154+150*k;
+  face+='<ellipse cx="380" cy="'+y+'" rx="283" ry="79" stroke-width="5"/>';
+  face+='<ellipse cx="380" cy="'+y+'" rx="243" ry="68" stroke-width="2.8"/>';
+  let teeth='';
+  for(let j=0;j<48;j++){
+   const a=j*TAU/48;
+   teeth+='M'+at(clockPoint(k,a))+'L'+at(clockPoint(k,a,j%4?.938:.85))
+  }
+  const hand=clockPoint(k,dialAngles[k+1],.79);
+  face+='<path stroke-width="3" d="'+teeth+'"/><path stroke-width="4" d="M380 '+y+'L'+at(hand)+'"/>';
+  face+='<circle cx="380" cy="'+y+'" r="10" fill="currentColor"/>';
+  face+='<circle cx="'+hand[0]+'" cy="'+hand[1]+'" r="11" fill="var(--cloth)" stroke-width="5"/>'
+ }
+ const route=clockTrace().map(at).join('L');
+ return '<svg class="etch clockwork" viewBox="0 0 760 760" aria-hidden="true" stroke="currentColor">'+face+
+  '<path d="M'+route+'" stroke-width="4.8"/><path class="pulse" d="M'+route+'" pathLength="1" stroke-width="11"/></svg>'
+}
+function clockPlate(){
+ const dark=root.hasAttribute('data-night');
+ const ink=dark?'#c4d2cf':'#354347',slate=dark?'#8fa9aa':'#606e73';
+ const gold=dark?'#f5c97c':'#a46b26',light=dark?'#ffebad':'#da9b44';
+ const paper=getComputedStyle(panel).getPropertyValue('--folio').trim();
+ const trace=clockTrace(),route=new Path2D();
+ for(const [x,y] of trace)route.lineTo(x,y);
+ // Engrave the stationary scales once. Only the hands and travelling marker move.
+ const layer=document.createElement('canvas');layer.width=layer.height=1140;
+ const base=layer.getContext('2d');base.scale(1.5,1.5);
+ function ellipse(g,x,y,rx,ry,c,w,a=1){
+  g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.strokeStyle=c;
+  g.lineWidth=w;g.globalAlpha=a;g.stroke()
+ }
+ base.setLineDash([4,8]);
+ segment(base,380,24,380,735,1.4,ink,.54);
+ for(const side of [-1,1])segment(base,380+283*side,154,380+283*side,604,1,slate,.5);
+ base.setLineDash([]);
+ for(let k=3;k>=0;k--){
+  const y=154+150*k;
+  base.beginPath();base.ellipse(380,y,283,79,0,0,TAU);
+  base.fillStyle=paper;base.globalAlpha=.74;base.fill();
+  for(const [r,w,a] of [[1,2.2,.96],[.972,1,.6],[.86,1.65,.96],[.814,1,.37],[.51,1,.32]])
+   ellipse(base,380,y,283*r,79*r,ink,w,a);
+  for(let j=0;j<120;j++){
+   const major=j%10===0,angle=j*TAU/120;
+   segment(base,...clockPoint(k,angle,.99),...clockPoint(k,angle,major?.84:j%5?.932:.903),major?2.3:1.18,major?gold:ink,major?1:.76);
+   if(major){
+    segment(base,...clockPoint(k,angle,.098),...clockPoint(k,angle,.81),1,slate,.21);
+    dot(base,...clockPoint(k,angle,.77),2.65,ink,.83)
+   }
+  }
+  for(let i=0;i<4;i++){
+   base.beginPath();base.ellipse(380,y+3+i*2,283,79,0,0,PI);
+   base.lineWidth=i===3?1.8:1.2;base.strokeStyle=ink;base.globalAlpha=i===3?.84:.4;base.stroke()
+  }
+  const anchor=clockPoint(k,dialAngles[k+1],.79);
+  segment(base,380,y,...anchor,1.8,ink,.65);
+  ellipse(base,380,y,28,8,ink,1.8,.79);
+  ellipse(base,380,y,21,6,gold,1.3,.72);
+  dot(base,380,y,5,ink,.96)
+ }
+ base.lineJoin='round';base.globalAlpha=.96;base.strokeStyle=gold;base.lineWidth=2.7;base.stroke(route);
+ const path=trace.map(([x,y])=>({x,y}));
+ return (g,t)=>{
+  g.save();g.drawImage(layer,0,0,760,760);
+  const phase=reduced.matches?2.55:(t*.4)%4.25;
+  const n=min(phase*clockSteps,path.length-1),i=floor(n),a=path[i],b=path[min(i+1,path.length-1)];
+  const x=mix(a.x,b.x,n-i),y=mix(a.y,b.y,n-i);
+  for(let j=0;j<4;j++){
+   const dial=154+150*j;
+   const hand=mix(dialAngles[j],dialAngles[j+1],sat((phase-j)*clockSteps/sweepSteps));
+   const dotPos=clockPoint(j,dialAngles[j+1],.79);
+   if(phase>=j){
+    const pos=clockPoint(j,hand,.79);
+    segment(g,...clockPoint(j,hand+PI,.13),...pos,2.8,gold,.93);
+    dot(g,380,dial,5.5,gold,1);dot(g,380,dial,2,paper,1)
+   }
+   dot(g,...dotPos,8.8,gold,1);dot(g,...dotPos,5.9,phase>=j+sweepSteps/clockSteps?light:paper,1);
+   dot(g,...dotPos,2.4,ink,.98)
+  }
+  for(let h=max(1,i-27);h<=i;h++){
+   const a=path[h-1],b=path[h];segment(g,a.x,a.y,b.x,b.y,5.5,light,.98-(i-h)/28)
+  }
+  const beat=sin(t*3.4);
+  ellipse(g,x,y,16+beat*2,16+beat*2,gold,1.7,.77);
+  dot(g,x,y,10.5,ink,1);dot(g,x,y,7,light,1);dot(g,x,y,3,paper,1);
+  g.restore()
+ }
+}
+
+
+// The five sectors are reading paths, not astronomical data. Use the same fixed sky
+// on the foil and the frontispiece. Each generation is drawn across all five sectors.
+function breadthSky(){
+ const rand=generator(5230821);
+ const polar=(r,a)=>[380+r*cos(a),380+r*sin(a)];
+ const xy=([x,y])=>x.toFixed(2)+' '+y.toFixed(2);
+ const circle=(x,y,r)=>'M'+xy([x-r,y])+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0Z';
+ function star(x,y,r,n=4){
+  let d='';
+  for(let i=0;i<2*n;i++){
+   const a=i*PI/n,rad=r*(i%2?.21:i%4===2&&n===8?.55:1);
+   d+=(i?'L':'M')+xy([x+rad*cos(a),y+rad*sin(a)])
+  }
+  return d+'Z'
+ }
+ const z={rim:circle(380,380,322)+circle(380,380,330)+circle(380,380,362)+circle(380,380,368),
+  field:circle(380,380,321),dust:'',points:'',bright:'',grid:'',hours:'',jewels:'',
+  hub:star(380,380,31,8),eye:circle(380,380,35),groups:[]};
+ // Orthographic graticule. All meridians meet at the same pair of inclined poles.
+ const roll=.32,cs=cos(roll),sn=sin(roll);
+ const spot=(x,y)=>xy([380+x*cs-y*sn,380+x*sn+y*cs]);
+ for(let i=-3;i<=3;i++){
+  for(let k=0;k<=64;k++){
+   const a=k*PI/64;
+   z.grid+=(k?'L':'M')+spot(320*sin(i*PI/8)*sin(a),320*cos(a));
+  }
+  const v=i*PI/8;
+  z.grid+='M'+spot(-320*cos(v),320*sin(v))+'L'+spot(320*cos(v),320*sin(v))
+ }
+ for(let i=0;i<180;i++){
+  const a=TAU*i/180-PI/2;
+  if(i%36>1&&i%36<35)
+   z.hours+='M'+xy(polar(i%9===0?332:i%3===0?341:351,a))+'L'+xy(polar(362,a));
+  if(i%36===18)z.jewels+=star(...polar(346,a),9);
+ }
+ // Fine starlight in a loose diagonal band, drawn in three batches per frame.
+ for(let i=0;i<560;i++){
+  let x=rand()*628-314,y=i<325?rand()*628-314:x*.61+(rand()+rand()+rand()-1.5)*117;
+  if(x*x+y*y>313*313||x*x+y*y<38*38)continue;
+  x+=380;y+=380;
+  if(i%23===0)z.bright+=star(x,y,3+rand()*3);
+  else if(i%5===0)z.points+=circle(x,y,1.85);
+  else z.dust+=circle(x,y,1.15)
+ }
+ for(let v=0;v<5;v++){
+  const angle=TAU*v/5-PI/2,group={angle,label:polar(346,angle),layers:[]};
+  let parents=[[380,380]];
+  for(let d=0;d<4;d++){
+   const n=2**d,next=[],r=[105,179,240,293][d],jitter=[18,15,14,11][d];
+   const layer={paths:[],stars:'',settings:'',beads:''};
+   for(let j=0;j<n;j++){
+    const a=angle+((j+.5+.45*(rand()-.5))/n-.5)*1.14;
+    const [x,y]=polar(r+jitter*(2*rand()-1),a);
+    const [x0,y0]=parents[floor(j/2)];
+    const path='M'+xy([x0,y0])+'L'+xy([x,y]);
+    layer.paths.push({d:path,len:Math.hypot(x-x0,y-y0)});
+    const size=[18,11.5,7.8,5.1][d]*(.86+.28*rand());
+    layer.stars+=star(x,y,size,d<2?8:4);
+    layer.beads+=circle(x,y,[5,4.2,3.4,2.7][d]);
+    if(d<2)layer.settings+=circle(x,y,d===0?13.3:8.4);
+    next.push([x,y])
+   }
+   parents=next;group.layers.push(layer)
+  }
+  z.groups.push(group)
+ }
+ return z
+}
+function breadthCover(){
+ const z=breadthSky();
+ const line=(d,w,alpha=1)=>'<path d="'+d+'" stroke-width="'+w+'" opacity="'+alpha+'"/>';
+ const print=(d,alpha=1)=>'<path d="'+d+'" opacity="'+alpha+'" fill="currentColor" stroke="none"/>';
+ let svg='<svg class="etch breadth" viewBox="0 0 760 760" aria-hidden="true" stroke="currentColor">';
+ svg+=line(z.rim,3.3)+line(z.grid,1.8,.42)+line(z.hours,2.6)+print(z.jewels);
+ svg+=line(z.points,2.7,.78)+print(z.bright)+line(z.dust,1.7,.65);
+ for(let d=0;d<4;d++){
+  const nodes=z.groups.map(a=>a.layers[d]);
+  const rays=nodes.map(s=>s.paths.map(p=>p.d).join('')).join('');
+  svg+=line(rays,[4.2,3.8,3.2,2.8][d],.8);
+  if(d<2)svg+=line(nodes.map(s=>s.settings).join(''),2.6,.87);
+  const lights=nodes.map(s=>s.stars+s.beads).join('');
+  svg+=line(lights,2.8)+print(lights);
+  svg+='<g class="vq-lit" style="--vq-delay:'+d*1.7+'s">'+line(rays,4.6)+line(lights,6.3)+'</g>';
+ }
+ for(const group of z.groups)svg+=print(stellarCross(group.label));
+ svg+=line(z.eye,2.7)+print(z.hub)+line(z.hub,2.8);
+ return svg+'</svg>';
+ function stellarCross([x,y]){
+  return 'M'+x+' '+(y-16)+'l4 12 10 4 -10 4 -4 12 -4 -12 -10 -4 10 -4Z'
+ }
+}
+function breadthPlate(){
+ const z=breadthSky();
+ for(const name of ['field','rim','grid','hours','jewels','dust','points','bright','hub','eye'])z[name]=new Path2D(z[name]);
+ for(const group of z.groups)for(const layer of group.layers){
+  for(const name of ['stars','beads','settings'])layer[name]=new Path2D(layer[name]);
+  for(const p of layer.paths)p.d=new Path2D(p.d)
+ }
+ // Read the existing part summaries even when search or history rebuilds the list.
+ const chosen=()=>{
+  const parent=document.getElementById('content');
+  const hit=parent.querySelector('.part summary:hover')||
+   parent.querySelector('.part summary:focus-visible')||
+   parent.querySelector('.part:not([hidden]) a:focus-visible')?.closest('.part')?.querySelector('summary');
+  const value=hit?.id?.slice(5);
+  return value?'ABCDE'.indexOf(value):-1
+ };
+ return (g,t)=>{
+  const dark=document.documentElement.hasAttribute('data-night');
+  const gold=dark?'#d9b16b':'#976e31',light='#e2bf7f',ivory='#fff1c9';
+  const pick=chosen(),still=reduced.matches,step=still?4.4:(t/1.76)%5.4;
+  const reset=still?1:1-ease((step-4.84)/.56);
+  const compact=compactPlate.matches,thick=compact?1.42:1;
+  const stroke=(d,width,color,a=1)=>{
+   g.globalAlpha=a;g.lineWidth=width*thick;g.strokeStyle=color;g.stroke(d)
+  };
+  const fill=(d,color,a=1)=>{g.globalAlpha=a;g.fillStyle=color;g.fill(d)};
+  g.save();
+  const wash=g.createRadialGradient(316,304,40,380,380,322);
+  wash.addColorStop(0,'#43446d');wash.addColorStop(.62,'#30345e');wash.addColorStop(1,'#1d1e43');
+  fill(z.field,wash,.97);stroke(z.grid,1.2,light,.24);
+  stroke(z.rim,1.75,gold);stroke(z.hours,1.45,gold,.85);fill(z.jewels,gold);
+  fill(z.dust,ivory,.54);fill(z.points,ivory,.78);fill(z.bright,light,still?.86:.78+.16*cos(t*1.8));
+  g.textBaseline='middle';g.textAlign='center';g.font='italic '+(compact?32:27)+'px "Times New Roman",serif';
+  z.groups.forEach((group,v)=>{
+   const selected=pick===v,inactive=pick>=0&&!selected;
+   g.fillStyle=gold;g.globalAlpha=inactive?.43:1;
+   g.fillText('ABCDE'[v],group.label[0],group.label[1]+2);
+   if(selected){
+    g.beginPath();g.arc(380,380,314,group.angle-.55,group.angle+.55);
+    g.strokeStyle=light;g.lineWidth=3*thick;g.stroke()
+   }
+   group.layers.forEach((layer,d)=>{
+    const u=step-d,progress=selected?1:inactive?0:ease(u/.79)*reset;
+    const reached=selected?1:inactive?0:ease((u-.62)/.2)*reset;
+    const flash=selected?1:inactive?0:ease((u-.62)/.2)*(1-ease((u-1.03)/.42))*reset;
+    for(const p of layer.paths){
+     stroke(p.d,1.65,light,inactive?.2:.38);
+     if(progress>0){
+      if(progress<1)g.setLineDash([p.len*progress,180]);
+      stroke(p.d,selected?3.3:2.45,light,selected?1:.88*reset);
+      if(progress<1)g.setLineDash([])
+     }
+    }
+    if(d<2)stroke(layer.settings,1.45,light,.23+.65*reached);
+    if(flash)stroke(layer.stars,5.7,light,.36*flash);
+    fill(layer.stars,ivory,.18+.82*reached);fill(layer.beads,light,.31+.69*reached);
+   })
+  });
+  stroke(z.eye,1.4,light,.73);fill(z.hub,ivory);
+  g.restore()
+ }
+}
+// In reduced-motion mode the reader's animation loop sleeps. Redraw only on interaction.
+function breadthRefresh(){
+ if(reduced.matches&&document.getElementById('plate').dataset.illustration==='breadth')
+  requestAnimationFrame(plateFrame)
+}
+for(const ev of ['pointerover','pointerout','focusin','focusout','click'])
+ document.getElementById('content').addEventListener(ev,breadthRefresh);
+reduced.addEventListener('change',breadthRefresh);
+
 const artList=[
  {key:'ginkgo',name:'Ginkgo',desc:'分枝的脉络构成一片银杏叶',draw:specimen,seed:37218,start:8.3},
  {key:'bridge',name:'Brownian Bridge',desc:'一束随机路径在相同的端点收束',draw:bridge,seed:84241,start:2.9},
@@ -223,36 +497,17 @@ const artList=[
  {key:'ranges',name:'Fractional Brownian Motion',desc:'六层由分数布朗运动塑造的山脊',draw:ranges,seed:4198,start:3.6},
  {key:'martingale',name:'',desc:'Lᵖ 鞅收敛。样本点 ω 取遍实数轴，图中显示 −3 到 3。纵深为过程时间 t，高度为 Xₙ(t,ω)。动画逐帧增加 n，末帧展示极限曲面。金线跟踪固定样本点的整条时间路径。',draw:martingalePlate,seed:729,start:0,side:760},
  {key:'deviations',name:'',desc:'日频相对仓位示意。两束曲线围绕同一基准线交错，金色游标逐日标出对应的超配与低配。',draw:deviationPlate,seed:0,start:1.8,side:760},
- {key:'rotation',name:'',desc:'行业轮动示意。三十片叶子代表三十个行业，金色标出当月模拟入选的至多五个行业。外圈标记十二个月。',draw:sectorCalendar,seed:30512,start:0,side:1080}
+ {key:'clockwork',name:'',desc:'金线沿四层时盘依次传递，示意行情可见、策略发令、撮合执行和回报发布。刻度不代表实测延迟。',draw:clockPlate,seed:0,start:1.1,side:1140},
+ {key:'rotation',name:'',desc:'行业轮动示意。三十片叶子代表三十个行业，金色标出当月模拟入选的至多五个行业。外圈标记十二个月。',draw:sectorCalendar,seed:30512,start:0,side:1080},
+ {key:'breadth',name:'',desc:'星图按同心层次逐圈点亮。自正上方顺时针的五组星座对应 A 至 E 卷，悬停卷名或用键盘聚焦可单独点亮。星点只作示意。',draw:breadthPlate,seed:0,start:1.4,side:988}
 ];
 function artFor(column){
  const idx=artList.findIndex(a=>a.key===column.art);
  return idx<0?3:idx
 }
-$('.sampletag').textContent=data.length+' 个专栏';
-$('.pagefoot').hidden=data.length<2;
-data.forEach((d,i)=>{
- const a=document.createElement('button');
- a.className='note';a.setAttribute('aria-haspopup','dialog');a.setAttribute('aria-controls','reader');
- a.innerHTML='<span class="no"></span><span class="title"></span><span class="kind"></span><span class="count"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>';
- a.classList.toggle('math-edition',d.slug==='mathematical-methods');
- a.querySelector('.no').textContent=columnNumber(i);
- setColumnTitle(a.querySelector('.title'),d);
- a.querySelector('.kind').textContent=d.subject||'';
- a.querySelector('.count').textContent=d.studies.length?d.studies.length+' 篇':'待更新';
- a.onclick=()=>openColumn(i);notes.append(a)
-});
-const profile=[
- ['#13483b','#f2edd2','#d4b273'],
- ['#bfcabb','#153e35','#47614d'],
- ['#143839','#f2ebd8','#c5a870'],
- ['#d9c6a2','#302f22','#705129']
-];
-function bindingFor(i){
- if(data[i].slug==='mathematical-methods')return profile[1];
- return data[i].binding==='evergreen'?profile[0]:profile[i%profile.length]
-}
 function etching(i){
+ if(artList[i].key==='clockwork')return clockCover();
+ if(artList[i].key==='breadth')return breadthCover();
  let svg='<svg class="etch" viewBox="0 0 176 122" aria-hidden="true" stroke="currentColor">';
  const line=(d,w=1,a=1)=>{svg+='<path d="'+d+'" stroke-width="'+w+'" opacity="'+a+'"/>'};
  const point=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
@@ -311,10 +566,12 @@ function etching(i){
  }
  return svg+'</svg>'
 }
+const shelf=$('#shelf'),volumes=$('#volumes');
+const covers=[],entries=[];
 const markKey=i=>'column-'+data[i].slug;
 const saved=new Set((preference('marks')||'').split(',').filter(Boolean));
 const isSaved=i=>saved.has(markKey(i));
-const volumes=$('#volumes'),shelf=$('#shelf');
+
 function layout(list){
  shelf.hidden=list;notes.hidden=!list;
  $('#volView').setAttribute('aria-pressed',!list);$('#listView').setAttribute('aria-pressed',list)
@@ -324,45 +581,117 @@ $('#listView').onclick=()=>{layout(true);preference('view','list')};
 layout(preference('view')==='list');
 function mark(i){
  const yes=isSaved(i);
- notes.children[i].classList.toggle('saved',yes);volumes.children[i].classList.toggle('saved',yes);
- volumes.children[i].setAttribute('aria-label',(yes?'已收藏 · ':'')+data[i].title);
+ entries[i].classList.toggle('saved',yes);covers[i].classList.toggle('saved',yes);
+ covers[i].setAttribute('aria-label',(yes?'已收藏 · ':'')+data[i].title);
  $('#save').setAttribute('aria-pressed',yes);
  $('#save').setAttribute('aria-label',yes?'取消收藏专栏':'收藏专栏');
 }
-data.forEach((m,i)=>{
- let v=document.createElement('button'),[bg,fg,foil]=bindingFor(i);
- notes.children[i].style.setProperty('--binding',bg);v.className='volume';v.style.cssText='--cloth:'+bg+';--print:'+fg+';--foil:'+foil;
- v.innerHTML='<span class="book"><span class="jacket"><span class="plateNo">Nº &nbsp;'+columnNumber(i)+'</span><span class="plateTitle"></span>'+etching(artFor(m))+'<span class="bm"></span></span></span>';
- v.querySelector('.jacket').classList.toggle('math-edition',m.slug==='mathematical-methods');
- setColumnTitle(v.querySelector('.plateTitle'),m);
- v.setAttribute('aria-haspopup','dialog');v.setAttribute('aria-controls','reader');v.onclick=()=>openColumn(i);
- volumes.append(v);mark(i)
-});
-
+function collectionSection(host,c){
+ const section=document.createElement('section');
+ section.className='collection';
+ section.dataset.shelf=c.id;
+ const caption=document.createElement('div');
+ caption.className='shelf-caption';
+ const title=document.createElement('h3'),sub=document.createElement('i'),count=document.createElement('small');
+ title.id=host.id+'-'+c.id;
+ title.textContent=c.title;
+ sub.lang='en';sub.textContent=c.subtitle;
+ count.textContent=c.books.length+' 册　·　'+c.books.reduce((sum,b)=>sum+b.studies.length,0)+' 篇';
+ section.setAttribute('aria-labelledby',title.id);
+ caption.append(title,sub,count);section.append(caption);host.append(section);
+ return section
+}
+function bookButton(i,view){
+ const d=data[i],button=document.createElement('button');
+ button.type='button';button.className=view;
+ button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','reader');
+ button.dataset.binding=d.binding||'evergreen';
+ button.dataset.column=d.slug;
+ button.onclick=()=>openColumn(i);
+ const maths=d.slug==='mathematical-methods';
+ if(view==='note'){
+  button.innerHTML='<span class="no"></span><span class="title"></span><span class="kind"></span><span class="count"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>';
+  button.classList.toggle('math-edition',maths);
+  button.querySelector('.no').textContent=bookNumber(i);
+  setColumnTitle(button.querySelector('.title'),d);
+  button.querySelector('.kind').textContent=d.subject||'';
+  button.querySelector('.count').textContent=d.studies.length?d.studies.length+' 篇':'待更新'
+ }else{
+  button.innerHTML='<span class="book"><span class="jacket"><span class="plateNo">Nº &nbsp;'+bookNumber(i)+'</span><span class="plateTitle"></span>'+etching(artFor(d))+'<span class="bm"></span></span></span>';
+  button.querySelector('.jacket').classList.toggle('math-edition',maths);
+  setColumnTitle(button.querySelector('.plateTitle'),d)
+ }
+ return button
+}
+$('.sampletag').textContent=data.length+' 个专栏';
+$('.pagefoot').hidden=data.length<2;
+const narrowShelf=matchMedia('(max-width:740px)');
+for(const c of columnShelves){
+ if(!c.books.length)continue;
+ const display=collectionSection(volumes,c),list=collectionSection(notes,c);
+ const books=c.books.map(d=>{
+  const i=data.indexOf(d);
+  covers[i]=bookButton(i,'volume');
+  entries[i]=bookButton(i,'note');
+  list.append(entries[i]);mark(i);
+  return covers[i]
+ });
+ // Each tier has its own walnut ledge. Reuse the buttons to retain marks and handlers.
+ function arrange(){
+  const perRow=narrowShelf.matches?2:3;
+  for(const el of display.querySelectorAll('.rack,.plank'))el.remove();
+  for(let i=0;i<books.length;i+=perRow){
+   const rack=document.createElement('div'),plank=document.createElement('div');
+   rack.className='rack';plank.className='plank';plank.setAttribute('aria-hidden','true');
+   rack.append(...books.slice(i,i+perRow));display.append(rack,plank)
+  }
+ }
+ arrange();
+ if(books.length>2)narrowShelf.addEventListener('change',arrange)
+}
 
 function partHash(d, key){ return columnHash(d)+(key?'/'+key:'') }
 function selectedPart(d){
  const key=location.hash.slice(columnHash(d).length+1);
  return d.parts?.some(v=>v.id===key)?key:''
 }
-// Keep short, single-volume books searchable without a separate index page.
+// Keep short books searchable as a second volume is added.
 function volumeSearch(bar,group,track,d){
  const wrap=document.createElement('label'),box=document.createElement('input');
  wrap.className='volume-search';
  wrap.innerHTML='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
- box.type='search';box.placeholder='查找本卷';box.setAttribute('aria-label','查找本卷');
+ const volumes=track===group?[...group.querySelectorAll('details.part')]:[];
+ const expand=bar.querySelector('.parts-toggle');
+ let opened;
+ box.type='search';box.placeholder=volumes.length?'查找全书':'查找本卷';box.setAttribute('aria-label',box.placeholder);
  wrap.append(box);bar.append(wrap);
  const empty=document.createElement('p');empty.className='no-matches';
  empty.setAttribute('role','status');empty.hidden=true;group.append(empty);
  const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
  const rows=Array.from(track.querySelectorAll('li'),li=>{
   const link=li.querySelector('a'),p=d.studies.find(item=>item.slug===link.dataset.slug);
-  return {li,link,text:norm([d.title,d.subject,d.parts[0].name,p.code,p.title,p.researchPeriod,p.keywords].join(' '))}
+  return {li,link,text:norm([d.title,d.subject,d.parts.find(v=>v.id===p.volume)?.name,p.code,p.title,p.researchPeriod,p.keywords].join(' '))}
  });
  function apply(){
   const terms=box.value.trim().split(/\s+/).map(norm);
-  if(box.value)track.open=true;
+  if(box.value&&!volumes.length)track.open=true;
   for(const r of rows)r.li.hidden=!terms.every(term=>r.text.includes(term));
+  if(volumes.length){
+   const active=!!box.value.trim();
+   if(active&&!opened)opened=volumes.map(v=>v.open);
+   expand.hidden=active;
+   volumes.forEach((v,i)=>{
+    v.hidden=active&&!v.querySelector('li:not([hidden])');
+    if(active)v.open=!v.hidden;
+    else if(opened)v.open=opened[i]
+   });
+   if(!active){
+    opened=null;
+    const all=volumes.every(v=>v.open);
+    expand.textContent=all?'收起全部':'展开全部';
+    expand.setAttribute('aria-expanded',String(all))
+   }
+  }
   empty.hidden=rows.some(r=>!r.li.hidden);
   empty.textContent=empty.hidden?'':'没有匹配的文章'
  }
@@ -374,7 +703,7 @@ function volumeSearch(bar,group,track,d){
     const res=await fetch(row.link.href);
     if(!res.ok)return;
     const doc=new DOMParser().parseFromString(await res.text(),'text/html');
-    row.text+=norm(doc.querySelector('article')?.textContent||'');
+    row.text+=norm(Array.from(doc.querySelectorAll('.mast .deck,article'),el=>el.textContent).join(' '));
     if(box.isConnected&&box.value)apply()
    }))
   },{once:true})
@@ -423,6 +752,14 @@ function fillContents(d){
   methodLink.href=d.catalogue+'#methods';methodLink.title='阅读统计学习与模型推导';
  }
  const single=d.parts.length===1&&!d.catalogue;
+ // When the entries share one date, print it once in the volume heading.
+ const first=d.studies[0];
+ const sharedPeriod=single&&d.studies.length>2&&first.researchPeriod&&
+  d.studies.every(p=>p.researchPeriod===first.researchPeriod&&p.periodLabel===first.periodLabel&&!p.methodArticle&&!p.turningPoint);
+ if(sharedPeriod){
+  bar.classList.add('shared-period');
+  bar.firstElementChild.textContent=(first.periodLabel||'研究时间')+'　'+first.researchPeriod.replace(/ /g,'')
+ }
  const jump=add(bar,'button','parts-toggle','展开全部');
  jump.type='button';jump.setAttribute('aria-expanded','false');
  const group=add(body,'div','parts'),active=selectedPart(d),tracks=[];
@@ -445,8 +782,8 @@ function fillContents(d){
    });
    add(item,'span','seq',paper.code||num(d.studies.indexOf(paper)));
    const label=add(item,'span','paperTitle',paper.title);
-   if(paper.researchPeriod)add(label,'small','',(paper.periodLabel||'研究时间')+'　'+paper.researchPeriod.replace(/ /g,''));
-   else if(paper.date)add(label,'small','',paper.date);
+   if(paper.researchPeriod&&!sharedPeriod)add(label,'small','',(paper.periodLabel||'研究时间')+'　'+paper.researchPeriod.replace(/ /g,''));
+   else if(paper.date&&!sharedPeriod)add(label,'small','',paper.date);
    if(paper.methodArticle){
     item.classList.add('essay-method');
     const line=label.querySelector('small');
@@ -488,7 +825,7 @@ function fillContents(d){
   };
   if(details.open&&active){
    const focus=Array.from(details.querySelectorAll('a')).find(x=>x.dataset.slug===history.state?.fromStudy);
-   reveal(focus||summary)
+   if(focus||!single)reveal(focus||summary)
   }
  }
  const extra=d.studies.filter(p=>!d.parts.some(part=>p.volume===part.id));
@@ -501,6 +838,9 @@ function fillContents(d){
  };
  if(single&&tracks.length===1){
   jump.remove();volumeSearch(bar,group,tracks[0],d)
+ }else if(['daily-long-short','vibe-quant'].includes(d.slug)&&tracks.length>1){
+  bar.style.flexWrap='wrap';
+  volumeSearch(bar,group,group,d)
  }
  syncToggle();showPaperMarks()
 }
@@ -550,24 +890,24 @@ function plateFrame(){
 function preparePage(i){
  opened=i;plateDraw=null;copy.scrollTop=0;copy.closest('#leaf').style.removeProperty('--turn');
  const d=data[i],illustration=artList.find(a=>a.key===d.plateArt)||artList[artFor(d)];
- panel.style.setProperty('--case',bindingFor(i)[0]);
+ panel.dataset.binding=d.binding||'evergreen';
  panel.classList.toggle('math-edition',d.slug==='mathematical-methods');setColumnTitle($('#headline'),d);$('#kind').textContent=d.subject||'研究专栏';
  fillContents(d);
- $('#folioId').textContent=(author.alias||author.name).toUpperCase()+'   /   VOL. '+columnNumber(i);
+ $('#folioId').textContent=(author.alias||author.name).toUpperCase()+'   /   VOL. '+bookNumber(i);
  $('#plateName').textContent=d.slug==='mathematical-methods'?'':illustration.name;
  const canvas=$('#plate');
  canvas.width=illustration.side||760;canvas.height=illustration.side||546;
  canvas.dataset.illustration=illustration.key;
  canvas.setAttribute('aria-label',illustration.desc);
- $('#pageIndex').textContent='Nº '+columnNumber(i);
- $('#pageIndex').setAttribute('aria-label','专栏编号 '+columnNumber(i)+'，共 '+data.length+' 个专栏');
+ $('#pageIndex').textContent='Nº '+bookNumber(i);
+ $('#pageIndex').setAttribute('aria-label','专栏编号 '+bookNumber(i)+'，共 '+data.length+' 个专栏');
  $('#earlier').disabled=!i;$('#later').disabled=i===data.length-1;
  mark(i);
  const factor=px;px=1;
  try{plateDraw=illustration.draw(generator(illustration.seed))}finally{px=factor}
  plateTime=reduced.matches?8.6:illustration.start;plateLast=0;plateFrame()
 }
-function columnOrigin(i){return i<0?null:shelf.hidden?notes.children[i]:volumes.children[i]}
+function columnOrigin(i){return i<0?null:shelf.hidden?entries[i]:covers[i]}
 function turnTo(i){
  if(locking||i<0||i>=data.length||i===opened)return;
  const f=i>opened?1:-1;anchor?.classList.remove('taken');anchor=columnOrigin(i);
@@ -588,7 +928,7 @@ function fly(close){
  const anims=[];
  if(src&&isBook){
   const jacket=anchor.querySelector('.jacket').cloneNode(true);
-  const book=document.createElement('div');book.style.cssText=anchor.style.cssText;book.className='flying';book.append(jacket);
+  const book=document.createElement('div');book.dataset.binding=anchor.dataset.binding;book.className='flying';book.append(jacket);
   Object.assign(book.style,{left:right.x+'px',top:right.y+'px',width:right.width+'px',height:right.height+'px'});
   flight.replaceChildren(book);
   const dx=src.x-right.x,dy=src.y-right.y+(src.height-right.height)/2;
@@ -619,6 +959,11 @@ async function shut(){
  if(locking){pendingClose=true;return}
  if(!reader.open)return;locking=true;
  const source=anchor;
+ // A keyboard page turn may have moved the book to another shelf.
+ if(source){
+  const bounds=source.getBoundingClientRect();
+  if(bounds.top<0||bounds.bottom>innerHeight)source.scrollIntoView({block:'center',behavior:'instant'})
+ }
  await fly(true);anchor?.classList.remove('taken');reader.close();opened=-1;plateDraw=null;anchor=null;locking=false;pendingClose=false;last=0;
  if(source)source.focus({preventScroll:true});
  if(syncLater){syncLater=false;syncColumn()}

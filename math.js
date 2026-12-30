@@ -212,7 +212,11 @@ if(one('article .formula')){
  }
  for(const eq of items){
   eq.addEventListener('click',()=>{if(!String(getSelection()))view(eq)});
-  eq.addEventListener('keydown',e=>{if(e.key==='Enter')view(eq)})
+  eq.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'||!eq.classList.contains('wide'))return;
+   // Opening the dialog focuses its close button. Do not activate it with the same Enter.
+   e.preventDefault();view(eq)
+  });
  }
  one('#size').addEventListener('click',schedule);addEventListener('resize',()=>{schedule();sizeFormula()});
  document.fonts.ready.then(schedule);schedule()

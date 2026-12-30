@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>低分减持领先配对股票，少做一笔仍是有力对照 · 日频多空策略 E1</title><meta name="description" content="把减持名单换掉，五年里每年都能看出原名单的优势。把同一笔卖单整个撤掉，原名单的领先幅度就小了约三分之二。">
+<meta name="color-scheme" content="light"><style>*{box-sizing:border-box}
+
+:root{--ink:#192e30;--black:#102b2c;--sea:#006855;--mut:#566e6c;--line:#d6e0dc;--paper:#fffefa;--ochre:#a54c28;--size:16px;--serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;--navy:#183f3e;--nums:Georgia,"Times New Roman",serif}
+
+body{margin:0;background:var(--paper);font:16px/1.72 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+::selection{background:#c6e6da;color:#082d27}
+a{color:var(--sea);text-decoration:none}
+button,input{font:inherit;color:inherit;accent-color:var(--sea)}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:hover,a:hover{color:var(--sea);text-decoration:underline;text-underline-offset:.24em}
+:focus-visible{outline:2px solid #ae622e;outline-offset:4px}
+a,button,summary{-webkit-tap-highlight-color:transparent}
+svg{display:block}
+
+.wrap{width:min(1160px,90vw);margin:auto}
+.skip{position:fixed;top:-200px;padding:9px 20px;background:#fff;z-index:9}
+.skip:focus{top:5px}
+
+.top{position:sticky;top:0;z-index:6;background:rgba(255,254,250,.98);border-bottom:1px solid var(--line)}
+.top .wrap,.actions,.wordmark,.act,.jump,.chart-controls,.groupnav,.reader-foot,.groupnav div{display:flex;align-items:center}
+.top .wrap,.chart-controls,.groupnav,.reader-foot{justify-content:space-between}
+.top .wrap{height:66px}
+.wordmark{gap:12px;font-size:18px;font-weight:700;color:var(--black);letter-spacing:.06em}
+.wordmark svg{width:36px;height:35px}
+.wordmark:hover{text-decoration:none}
+.actions{gap:25px;font-weight:500}
+.act{gap:7px;font-size:14px;min-height:40px}
+.act svg{width:17px;height:17px}
+.uifont{font:600 17px var(--nums)}
+.uifont i{font:normal 13px var(--nums)}
+.top b.line{width:1px;background:#c9d2cd;height:17px}
+.track{position:absolute;bottom:-1px;width:100%;height:2px}
+.track div{width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:var(--sea)}
+
+.mast{border-bottom:1px solid #c6d6d0;background:linear-gradient(103deg,#f7f7ed,#eff5ef)}
+.mast .wrap{padding:42px 0 38px;display:grid;grid-template-columns:1.34fr 1fr;align-items:center;gap:6%}
+.overline,.section-no,.eyebrow,.side-title{font-size:13px;font-weight:600;color:var(--sea);letter-spacing:.13em}
+.overline{display:flex;align-items:center;gap:14px}
+.overline b{font:italic bold 23px var(--nums);letter-spacing:.025em}
+.overline i,.section-no i{width:35px;height:1px;background:currentColor;display:inline-block}
+
+h1,h2,h3,p,figure,blockquote{margin:0}
+h1{font:700 clamp(38px,4.04vw,58px)/1.33 var(--serif);color:#102e2c;letter-spacing:-.035em;margin:.36em 0 .37em}
+h1 span{white-space:nowrap}
+h1 em{font:normal 500 1.1em/1 var(--nums);color:var(--sea);letter-spacing:-.045em;white-space:nowrap}
+.deck{font-size:clamp(16px,1.34vw,20px);color:#3f5e58;line-height:1.7;letter-spacing:.012em}
+.meta{margin-top:27px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#4f6660;letter-spacing:.035em}
+.meta i{height:12px;width:1px;background:#a5b6ae}
+
+.interact{min-width:0;align-self:center;margin:0}
+.plot{width:100%;touch-action:pan-y;cursor:crosshair}
+.chart-controls{border-top:1px solid #bfd3c9;margin:2px 0 0;gap:6px;padding-top:11px;color:#536e65;font-size:12.5px}
+.chart-controls .date{display:flex;align-items:center;gap:4px}
+.date button{display:grid;place-items:center;width:30px;height:30px;border-radius:100%;border:1px solid #b3c8bc;color:var(--sea)}
+.date button:hover{background:#d6eae0;text-decoration:none}
+.date button svg{width:15px}
+.date strong{font-size:14px;min-width:98px;text-align:center;color:var(--black);font-weight:600}
+.hint{font-size:12px}
+.hint .dot{color:var(--sea)}
+
+.layout{max-width:1104px;display:grid;grid-template-columns:minmax(0,755px) minmax(194px,235px);column-gap:9%;justify-content:space-between;align-items:start}
+article{font-size:var(--size);min-width:0;padding:36px 0 44px;line-height:1.68}
+article p{margin:0 0 .7em;line-break:strict;letter-spacing:0;text-align:justify}
+article p strong{font-weight:700;color:#005946}
+.open p:first-of-type{font-size:1.1em;line-height:1.68}
+section{position:relative;min-width:0;padding:0 0 1.7em}
+section+section{padding-top:1.45em;border-top:1px solid var(--line)}
+section.chapter{padding-top:1.75em;border-top:2px solid #1d5d54}
+section:target h2{color:var(--sea)}
+.section-no{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:14px}
+.section-no b{font:italic 22px var(--nums);letter-spacing:0}
+
+[id]{scroll-margin-top:93px}
+h2{font-size:1.68em;color:var(--black);line-height:1.43;margin:0 0 .56em;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:1.17em;color:#103c37;line-height:1.54;margin:1.25em 0 .46em;font-weight:700;text-wrap:pretty}
+small{display:block;font-size:.8em;line-height:1.58;margin:.4em 0 .95em;color:#5b706f}
+.note,.main{background:#eff5f0;color:#124a41;font-size:.97em;font-weight:500;line-height:1.66;padding:.8em 1.15em;border-left:3px solid #268772;margin:1.15em 0 .58em}
+.main b{display:block;font-size:13px;font-weight:700;letter-spacing:.12em;margin-bottom:.38em;color:var(--sea)}
+.main{font-weight:600;font-size:1.05em}
+.source{font-size:12.8px;line-height:1.65;color:#617571;display:flex;gap:12px;align-items:baseline;margin:2em 0 .18em}
+.source span{flex:none;font-size:12px;letter-spacing:.08em;color:#53726a}
+.source a{color:inherit}
+
+aside{padding-top:39px;position:sticky;top:66px;align-self:start;max-height:calc(100vh - 69px);overflow:auto;scrollbar-width:thin;padding-bottom:24px}
+.side-title{padding:0 0 14px;font-size:14px;color:#284a46;border-bottom:1px solid #a9c4b8;margin-bottom:11px}
+.rail{display:grid;gap:1px}
+.rail a{display:flex;align-items:center;gap:12px;padding:6px 0 6px 12px;color:#566965;line-height:1.6;font-size:14px;border-left:2px solid transparent}
+.rail a:hover{background:#f1f5f1}
+.rail b{font:italic 15px var(--nums);min-width:18px;color:var(--sea)}
+.rail a[aria-current]{color:var(--sea);border-color:var(--sea);font-weight:700;background:linear-gradient(to right,#e9f3ed,transparent)}
+.rail .extras{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+.sidefoot{font-size:13px;display:flex;gap:10px;justify-content:space-between;margin-top:15px;border-top:1px solid var(--line);padding-top:15px}
+.sidefoot a{display:flex;align-items:center;gap:.5em}
+.sidefoot svg{height:14px;width:14px}
+
+.cap{font-weight:600;line-height:1.65;font-size:.94em;color:#1c4341;margin:1.25em 0 .5em;display:flex;gap:.85em}
+.cap b{font-size:.9em;color:var(--sea);white-space:nowrap;font-weight:600}
+.sc{overflow:auto;width:100%;margin:.45em 0 .8em;scrollbar-width:thin;scrollbar-color:#aac6bd transparent}
+.sc:has(+small){margin-bottom:.6em}
+.sc table{border-spacing:0;min-width:100%;border-bottom:1px solid #adbfba;line-height:1.63;font-size:.83em;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:.5em .82em;text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{background:var(--navy);color:#fff;font-weight:500}
+td{background:#fffefa}
+tr:nth-child(even) td{background:#f1f4f2}
+tr.em td{background:#e1f1e9;color:#075948;font-weight:600}
+tr:hover td{background:#faf2dc}
+th:first-child,td:first-child{position:sticky;left:0;z-index:1}
+.sourcet tr td,.sourcet th{text-align:left}
+.sourcet td:last-child{font: .93em Consolas,monospace}
+.sourcet table{font-size:.79em}
+.math{display:flex;align-items:center;justify-content:space-between;gap:1em;overflow:auto;margin:.72em 0 .9em;padding:9px 1px;scrollbar-width:thin}
+.math img{flex:none;display:block;margin:auto}
+.math span{font:italic .94em var(--nums);color:#4b7167}
+
+.row{display:flex;align-items:stretch;gap:8px;margin:.55em 0 1.1em}
+.block{border-top:2px solid #476e7a;background:#f0f4f4;padding:.92em .3em;text-align:center;flex:1;line-height:1.58;font-size:.81em}
+.block strong{font-size:1.09em;color:var(--navy);display:block;margin-bottom:.23em}
+.block:nth-child(3),.block:nth-child(7){background:#e6f1eb;border-top-color:#00705c}
+.arrow{align-self:center;color:#649382}
+.viz{display:block;width:100%;height:auto}
+.sc .viz{min-width:604px}
+.ranker{display:grid;grid-template-columns:1fr auto;gap:10px 1em;align-items:center;font-size:.88em;color:#2a4c46;padding:1em;background:#f1f6f3;margin:-.95em 0 1.6em}
+.ranker input{width:100%;margin:0;cursor:pointer}
+.ranker output{text-align:right;color:var(--sea);font-weight:600}
+.ranker div{display:flex;gap:.6em}
+.ranker button{font-size:14px;color:var(--sea);padding:4px 9px;border:1px solid #adcbc1;border-radius:4px;background:#fffefa}
+
+details{margin:1em 0 1.2em;border-block:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--sea);cursor:pointer;gap:1em;font-size:.94em;font-weight:600;line-height:1.6;padding:1em 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";font-weight:400;font-size:1.18em}
+details[open]>summary:after{content:"−"}
+.month .sc{max-height:512px}
+.month table th{position:sticky;top:0;z-index:2}
+.month table th:first-child{z-index:3}
+.csvlink{display:inline-flex;gap:.55em;align-items:center;margin:0 0 1em;font-size:.83em}
+.csvlink svg{width:17px}
+.reader-foot{border-top:1px solid #b5c6be;padding:22px 0 44px;gap:1em;color:#556e65;font-size:14px}
+
+dialog{color:var(--ink);background:var(--paper);border:1px solid #ccd9d2;padding:0;width:min(590px,93vw);max-height:80vh;overscroll-behavior:contain;box-shadow:0 20px 80px #16353226;border-radius:8px;scrollbar-width:thin}
+dialog::backdrop{background:#0c262755}
+body:has(dialog[open]){overflow:hidden}
+.groupnav{background:var(--paper);padding:1em 1.5em;position:sticky;top:0;border-bottom:1px solid var(--line);z-index:3}
+.groupnav div{gap:1.2em}
+.groupnav button{font-size:16px;color:var(--mut)}
+.groupnav button[aria-selected=true]{color:var(--sea);font-weight:700;text-decoration:underline;text-underline-offset:8px}
+.groupnav .close{font-size:25px;line-height:1.2;width:32px;height:32px}
+.links{padding:.7em 1.5em 1.25em}
+.links a{padding:.52em .12em;display:flex;gap:1em;line-height:1.6;font-size:15px;color:#213f3d}
+.links a b{font-size:14px;min-width:42px;flex:none;color:var(--sea);font-weight:500}
+.links a:hover{color:var(--sea)}
+.links a+a{border-top:1px solid #e1eae6}
+
+@media(min-width:1550px){.mast .wrap{padding:50px 0 46px}
+}
+@media(max-width:1110px){.layout{column-gap:5%;grid-template-columns:minmax(0,1fr) 195px}
+.rail a{gap:6px;padding-left:7px}
+.mast .wrap{gap:4%}
+.chart-controls{font-size:11px}
+.date strong{font-size:12.5px;min-width:82px}
+.hint{font-size:11px}
+article{font-size:calc(var(--size) - 1px)}
+}
+
+@media(max-width:920px){.layout{display:block;width:min(745px,88vw)}
+aside{display:none}
+.mast .wrap{max-width:760px;grid-template-columns:1fr;gap:1.6em;padding:32px 0;width:88vw}
+.interact{width:min(100%,540px);justify-self:start}
+.deck{font-size:17px}
+.actions{gap:18px}
+.meta{margin-top:18px}
+h1{font-size:clamp(34px,6vw,48px)}
+.chart-controls{padding-top:6px}
+.chart-controls,.hint{font-size:13px}
+.date strong{font-size:14px;min-width:91px}
+}
+
+@media(max-width:650px){.top .wrap{height:56px}
+.wordmark{letter-spacing:.015em;font-size:15px;gap:7px}
+.wordmark svg{width:28px;height:28px}
+.actions{gap:14px}
+.act{font-size:13px;gap:4px}
+.act svg{width:15px;height:15px}
+.act .txt,.top b.line{display:none}
+.mast .wrap{padding:24px 0 19px;gap:18px;width:90vw}
+.layout{width:90vw}
+.overline{font-size:12px}
+.overline b{font-size:20px}
+h1{font-size:clamp(27px,7.72vw,42px);line-height:1.38}
+.deck{font-size:15px;text-wrap:pretty}
+.meta{font-size:12px;gap:9px;margin-top:14px;letter-spacing:0}
+.chart-controls .date{gap:0}
+.hint{font-size:11.5px}
+.date strong{min-width:87px;font-size:13px}
+.chart-controls{padding-top:7px}
+.date button{height:29px;width:29px}
+article{padding-top:24px;line-height:1.68;font-size:calc(var(--size) - 1px)}
+article p{letter-spacing:0;text-align:left}
+article .open p:first-of-type{font-size:1.03em}
+h2{font-size:1.42em}
+h3{font-size:1.12em}
+.main,.note{padding:.8em .9em}
+.source{display:block;font-size:12px}
+.source span{margin-right:.65em}
+.row{display:grid;grid-template-columns:1fr 1fr}
+.arrow{display:none}
+.cap{gap:.55em}
+.sc table{font-size:.815em}
+.sc table td,.sc table th{padding:.47em .68em}
+td:first-child,th:first-child{max-width:39vw;white-space:normal;overflow-wrap:anywhere}
+.math img{max-width:126vw;max-height:88px}
+.ranker{padding:.8em;font-size:.83em;gap:.7em}
+.ranker button{padding:3px 7px}
+.ranker div{justify-content:end}
+.reader-foot{padding:16px 0 30px;font-size:12.5px}
+.groupnav,.links{padding-inline:1em}
+.links a{font-size:14px}
+.source a{display:inline}
+.section-no{font-size:13px}
+section{padding-bottom:1.35em}
+[id]{scroll-margin-top:74px}
+}
+
+@media(max-width:355px){.wordmark{font-size:14px}
+.act svg{display:none}
+.hint{font-size:10px}
+.actions{gap:10px}
+.meta{gap:6px}
+.ranker{font-size:13px}
+}
+
+@media print{.top,.interact,aside,dialog,.skip,.ranker,.reader-foot{display:none!important}
+.mast .wrap,.layout{display:block;width:100%;max-width:none}
+.mast .wrap{padding:12px 0}
+.mast h1{font-size:25pt}
+.sc{overflow:visible}
+.sc table{font-size:8pt}
+article{font-size:10.8pt}
+.math,.sc,.cap,h2,h3{break-inside:avoid}
+.cap,h2,h3{break-after:avoid}
+th,td{padding:.25em .4em}
+table{white-space:normal}
+section{break-inside:auto}
+.sc .viz{min-width:0}
+*{print-color-adjust:exact}
+}
+
+.top{background:var(--paper)}
+.deck{text-wrap:balance}
+.article .sc{overscroll-behavior-x:contain}
+.sc[data-can-scroll]{background:linear-gradient(to left,#e7eeea,#fffefa);border-right:1px solid #c0d3ce}
+.cap[data-scroll]::after{content:"左右滑动";flex:none;white-space:nowrap;color:#59766c;font-size:12px;font-weight:400;margin-left:auto;align-self:center}
+
+@media(max-width:650px){.open strong{white-space:nowrap}
+article .sc table th:first-child,article .sc table td:first-child{min-width:5.4em;max-width:34vw}
+article .sc[data-can-scroll] table th:first-child,article .sc[data-can-scroll] table td:first-child{box-shadow:3px 0 4px -3px #0b342c4d}
+article .sc:not(.month .sc) table{font-size:.81em}
+.links a{gap:.4em}
+.cap{flex-wrap:wrap;column-gap:.58em;row-gap:0}
+.cap span{flex:1}
+.cap[data-scroll]::after{width:100%;text-align:right}
+.source a{text-decoration:underline;text-underline-offset:3px}
+.deck{text-wrap:balance}
+.open p:first-of-type{font-size:1.02em}
+}
+
+.tree{margin:1.4em 0 .6em;background:#fffefa;line-height:1.6;border:1px solid #bfd2c9;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;color:#173f38;font-size:15px}
+.treeopen{overflow:hidden}
+.tree.big{position:fixed;inset:0;z-index:100;background:#fffefa;margin:0;padding:0 max(0px,calc(50vw - 800px));border-radius:0;border:none}
+.tree button{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}
+.gbar,.geneTitle,.gplay,.legend,.gbar div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.geneTitle,.gbar,.gplay,.legend,.explain,.gfoot{padding:10px 16px}
+.geneTitle b{font-size:18px}
+.geneTitle span,.gfoot,.legend{font-size:13px;color:#52716b}
+.geneTitle button{margin-left:auto;color:var(--sea)}
+.gbar,.gplay{justify-content:space-between;background:#edf4ef}
+.gbar select{background:transparent;color:var(--navy);border:0;font:inherit;font-weight:600;max-width:100%;cursor:pointer}
+.gbar div{gap:6px}
+.gbar button{border:1px solid #c4d7cd;border-radius:5px;min-width:34px;background:#fffefa;padding:1px 8px}
+.gbar #here{background:#005f50;color:white;margin-left:4px}
+.gplay input{flex:1;min-width:60px;cursor:pointer;padding:0;margin:0}
+.gplay output{font-size:13px;min-width:46px;text-align:right}
+.space{height:435px;min-height:160px;flex:1 1 auto;cursor:grab;touch-action:none;overflow:hidden;background:radial-gradient(circle,#dde6e2 .85px,transparent 1px) 0 0/16px 16px,#f9fbf8}
+.space:active{cursor:grabbing}
+.space svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.n{cursor:pointer}
+.n rect{fill:#f2f7fa;stroke:#8ba7b4;stroke-width:1.4}
+.n.spine rect{fill:#e2f1e8;stroke:#529c84}
+.n.planbox rect{fill:#f6f2fe;stroke:#9b80c3;stroke-dasharray:6 3}
+.n.review rect{fill:#fff3dc;stroke:#d89655}
+.n.current rect{fill:#006453;stroke:#035146;stroke-width:2}
+.n text{fill:#1d3739;font:600 18px var(--sans);pointer-events:none}
+.n .sub{font-size:15.5px;font-weight:400}
+.n.current text{fill:white}
+.n.current .sub{font-size:15px}
+.n.current rect.tag{fill:#f9da88;stroke:#fffefa}
+.n.current text.tagtext{fill:#18453c;font-weight:700}
+.n.chosen rect:first-of-type,.n:hover rect:first-of-type,.n:focus-visible rect:first-of-type{stroke:#d89224;stroke-width:4px}
+.wire{fill:none;stroke:#6c948b;stroke-width:2.3}
+.wire.now{stroke:#006653;stroke-width:3.2}
+.wire.cross{stroke-dasharray:6 5}
+.tagstage{fill:#006653;font:700 20px var(--sans)}
+.gsub{font-size:15px;fill:#405d57}
+.legend span:before{content:'';display:inline-block;width:10px;height:10px;background:#93cfb5;border-radius:2px;margin-right:5px}
+.legend span:nth-child(2):before{background:#adc8d9}
+.legend span:nth-child(3):before{background:#ecc07e}
+.legend span:nth-child(4):before{background:#b799df}
+.legend span:nth-child(5):before{background:#006453}
+.explain{padding-block:6px;line-height:1.6}
+.explain p{font-size:14px;line-height:1.6;margin:.22em 0;text-align:left;letter-spacing:0}
+.explain a{font-size:14px;font-weight:600}
+.gfoot{padding-top:4px}
+.timeline{display:flex;gap:7px;flex-wrap:wrap;margin:1em 0 1.4em}
+.timeline a{flex:1;min-width:78px;line-height:1.6;font-size:14px;color:#1e403a;border-top:2px solid #529681;padding:6px 0}
+.timeline b{display:block;color:var(--sea);font-size:14px}
+article .leadTitle{color:#076650;font-size:15px;letter-spacing:.14em;margin:0 0 .8em;font-weight:bold}
+.subsection .partTitle{font-size:1.4em;line-height:1.5;margin-top:.22em}
+.subsection h4{font-size:1.08em;margin:.95em 0 .4em;color:#23463f}
+.subsection .back{font-size:13px;color:#42776b;display:inline-block;margin-bottom:6px}
+
+@media(max-width:630px){.space{height:391px}
+.gbar,.geneTitle,.gplay,.legend,.explain,.gfoot{padding:7px 10px}
+.gbar select{width:100%;font-size:14px;padding:5px 0}
+.gbar div{justify-content:space-between;width:100%}
+.geneTitle b{font-size:15px}
+.geneTitle span,.gfoot,.legend{font-size:11.5px}
+.tree button{font-size:13px}
+.legend{gap:8px}
+.legend span:before{margin-right:3px}
+.timeline a{min-width:21%;font-size:13px}
+.tree.big .space{min-height:85px;flex-shrink:1}
+.geneTitle{gap:6px}
+.gplay{gap:7px}
+.tree{font-size:14px}
+.tree.big{overflow-y:auto}
+}
+
+@media (max-height:580px){.big .gfoot,.big .legend{display:none}
+.tree.big{overflow-y:auto}
+.big .space{min-height:200px}
+}
+
+
+.plotwrap{display:flex;justify-content:center;padding:20px 12px;background:#f1f5ef;margin-bottom:1.2em}
+.plotwrap figure{width:min(560px,100%)}
+.plotwrap .date button{height:30px;width:30px}
+.plotwrap .date svg{height:16px}
+.plotwrap .hint{font-size:12px}
+
+.remakes{margin:1em 0}
+.remakes table{border-spacing:0;table-layout:fixed;width:100%;font-size:.78em;line-height:1.65}
+.remakes th,.remakes td{padding:.66em .55em;text-align:left;vertical-align:top;white-space:normal;position:static;overflow-wrap:anywhere}
+.remakes th:last-child{width:20%}
+.remakes th:first-child{width:14%}
+.remakes td:first-child{font-weight:bold}
+.remakes td{border-bottom:1px solid #ddd}
+.remakes a{text-underline-offset:.2em}
+.mast h1 span{color:var(--sea)}
+
+@media(max-width:820px){.remakes table,.remakes tbody{display:block}
+.remakes thead{display:none}
+.remakes tr{display:block;border-top:2px solid var(--sea);padding-bottom:12px}
+.remakes td,.remakes td:first-child{display:flex;gap:10px;width:100%;max-width:none;font-size:14px;padding:6px 9px}
+.remakes tr td:first-child{font-size:16px;background:#edf5ef}
+.remakes td:not(:first-child):before{content:attr(data-key);flex:0 0 6.3em;font-weight:600;color:#415d58}
+.plotwrap .chart-controls{flex-wrap:wrap}
+.plotwrap .hint{font-size:11px}
+}
+
+
+.gloss dl{margin:0}
+.gloss dt{font-weight:700;color:#006453;margin-top:1em}
+.gloss dd{margin:5px 0 1em;font-size:15px;line-height:1.8}
+.top .actions{gap:18px}
+.tree .current .key{font-size:17px}
+.tree .current .sub{font-size:14.5px}
+.n{outline:0}
+
+@media(max-width:500px){.top .actions{gap:12px}
+.top .act svg{display:none}
+.groupnav div{gap:12px}
+.groupnav button{font-size:14px}
+}
+
+@media(max-width:360px){.top .actions{gap:9px}
+.top .wordmark{font-size:13px}
+.top .wordmark svg{width:21px}
+.uifont{font-size:14px}
+}
+
+@media(prefers-reduced-motion:no-preference){.space.arrived .current{animation:arrive .42s both}
+@keyframes arrive{from{opacity:0}
+to{opacity:1}
+}
+}
+
+.overline{flex-wrap:wrap;gap:8px 12px;line-height:1.45;letter-spacing:.035em}
+.when{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;letter-spacing:0;font-weight:500;font-size:14px}
+.when strong{font-weight:700;letter-spacing:.06em}
+.when .interval{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.when{font-size:13px;gap:2px 7px}.overline{gap:7px}.overline i{width:21px}}
+@media(max-width:360px){.when{font-size:12px}.overline i{display:none}}
+
+.mast h1{font-size:clamp(34px,3.3vw,50px);text-wrap:balance}
+.mast .wrap.single{display:block}.mast .single .deck{max-width:45em}
+.bars{color:#173e38;font-size:15px;line-height:1.55;padding:1em 0}
+.bars figcaption{font-weight:bold;margin-bottom:.9em}
+.bars .barline{display:grid;grid-template-columns:28% 1fr auto;align-items:center;gap:12px;margin:.62em 0}
+.barchannel{position:relative;height:14px;background:#e2e9e4}
+.barchannel i,.barchannel b{display:block;position:absolute;height:100%}
+.barchannel b{width:1px;background:#92a89e}
+.bars small{font-size:13px;margin-bottom:0}
+.n.current text.tagtext{font-size:14px}.space.arrived .current{animation-delay:var(--delay,0s)}
+.math code{font:1.08em Georgia,serif;white-space:nowrap;margin:auto}
+h4{line-height:1.52}
+@media(max-width:650px){.mast h1{font-size:clamp(26px,7.6vw,38px)}.bars{font-size:14px;padding:.4em 0}.bars .barline{gap:7px}}
+
+.math img{height:auto;max-width:none;max-height:none}
+
+/* 密排长文 */
+@media screen {
+:root{--size:16px;--paper:#f8f9f4;--ink:#182f28;--sea:#076043;--mut:#586f64;--line:#d4ded5;--black:#132e24;--ochre:#97712d;--nums:"Times New Roman",serif;--serif:"Noto Serif SC","Songti SC",STSong,SimSun,serif}
+body{line-height:1.56}.wrap{max-width:1080px}
+.top{background:var(--paper)}.top .wrap{height:55px}.top .act{font-size:13px}.wordmark{font-size:16px}.wordmark svg{width:29px;height:29px}
+.mast{background:linear-gradient(110deg,#f5f6ec,#eef4ee);border-color:var(--line)}
+.mast .wrap{grid-template-columns:minmax(0,1fr) minmax(315px,36%);padding:25px 0 21px;gap:5%}
+.mast .overline{color:var(--mut);gap:9px}.overline b{font-size:19px;color:var(--ochre)}.overline i{width:22px}.when{font-size:13px;gap:8px}.when strong{font-weight:500}
+.mast h1{font-size:clamp(29px,2.85vw,38px);font-weight:600;letter-spacing:0;line-height:1.32;margin:.35em 0;color:var(--black)}
+.mast h1 br{display:none}.mast .deck{font-size:15px;line-height:1.5;letter-spacing:0;color:var(--mut)}
+.meta{margin-top:16px;font-size:12.5px;color:var(--mut)}.chart-controls{font-size:12px;padding-top:7px}
+.layout{max-width:1050px;grid-template-columns:minmax(0,740px) minmax(184px,222px);column-gap:7%}
+article{font-size:var(--size);line-height:1.58;padding:25px 0 35px}
+article p{margin:0 0 .52em;letter-spacing:0}
+article .open p:first-of-type{font-size:1.045em;line-height:1.55;font-weight:500}
+article .leadTitle{font-size:14px;letter-spacing:.07em;margin-bottom:.48em}
+article .section-no{font-size:12.5px;margin-bottom:7px}
+.section-no b{font-size:19px;color:var(--ochre)}
+section{padding-bottom:1.2em}section+section{padding-top:1.18em}section.chapter{padding-top:1.4em}
+h2{font-size:1.37em;line-height:1.4;margin:0 0 .48em}h3{font-size:1.11em;margin:1em 0 .39em;line-height:1.48}
+.subsection .partTitle{font-size:1.23em;line-height:1.4}.subsection h4{font-size:1.04em;margin:.9em 0 .32em}
+small{font-size:max(13px,.81em);line-height:1.53;margin:.36em 0 .75em}
+.main,.note{font-size:.96em;line-height:1.57;padding:.7em .95em;margin:.9em 0 .56em}
+.sc table,.remakes table{font-size:max(13px,.85em);line-height:1.5}
+.remakes td,.remakes th{padding:.55em .48em}.cap{margin:1.12em 0 .4em;font-size:.94em;line-height:1.45}
+.sc{margin:.4em 0 .68em}.math{margin:.65em 0 .75em;padding:6px 1px}
+.row{margin:.4em 0 1em}.block{padding:.67em .3em;font-size:max(13px,.82em)}
+aside{padding-top:27px;top:55px}.side-title{margin-bottom:6px;padding-bottom:10px}
+.rail a{font-size:13.5px;line-height:1.45;padding-block:5px}.sidefoot{padding-top:11px;margin-top:11px}
+[id]{scroll-margin-top:74px}.gloss dd{line-height:1.6;margin:4px 0 .85em}.gloss dt{margin-top:.8em}
+@media(max-width:1050px){.mast h1 br{display:block}.layout{column-gap:5%}.mast .wrap{gap:3%}}
+@media(max-width:920px){.mast .wrap,.layout{width:min(740px,90vw);max-width:740px}.layout{display:block}.mast .wrap{grid-template-columns:minmax(0,1fr) minmax(264px,43%)}.mast .chart-controls{flex-wrap:wrap;font-size:11px}.meta{gap:6px;letter-spacing:0}.mast h1{font-size:28px}.top .wrap{height:51px}.when{font-size:12.5px}.when strong{letter-spacing:0}}
+@media(max-width:680px){.mast .wrap{display:block;padding:17px 0 12px}.mast h1{font-size:clamp(22px,6.12vw,28px);line-height:1.36;margin:.36em 0 .25em}.mast h1 br{display:none}.mast .deck{font-size:13.5px}.meta{margin-top:9px;font-size:12px}.mast .interact{margin:14px auto 0;max-width:360px}.mast .chart-controls{padding-top:5px}.mast .overline{gap:6px}.overline i{width:15px}.when{font-size:12px;gap:6px}
+article{font-size:calc(var(--size) - .5px);line-height:1.6;padding:19px 0 32px}article p{margin-bottom:.5em}
+.top .wrap{height:47px}.wordmark{font-size:14px}.wordmark svg{width:23px;height:23px}
+article .open p:first-of-type{font-size:1.02em}.subsection .partTitle{font-size:1.18em}
+h2{font-size:1.26em;text-wrap:pretty}.section-no b{font-size:17px}.tree{margin-top:1em}.source{font-size:12.5px}.sc table td,.sc table th{padding:.45em .58em}
+[id]{scroll-margin-top:62px}}
+@media(max-width:360px){.mast .when{font-size:11.5px}.top .actions{gap:8px}.top .act{font-size:12.5px}.mast h1{font-size:21px}}
+}
+.mast .overline .interval{white-space:normal}
+.mast .wrap.single{display:block}
+.mast .wrap.single h1{max-width:26em}
+.mast .bars{min-width:0}
+.mast .bars .barline{grid-template-columns:minmax(78px,31%) minmax(32px,1fr) auto;font-size:14px;gap:9px}
+.mast .bars .barline strong{font-size:13px}
+.bars .barline strong{font-variant-numeric:tabular-nums}
+#sources .sc table{table-layout:fixed;width:100%;white-space:normal}
+#sources .sc td,#sources .sc th{text-align:left;vertical-align:top;overflow-wrap:anywhere}
+#sources tr>*:first-child{width:23%}
+#sources tr>*:nth-child(2):not(:last-child){width:32%;font-variant-numeric:tabular-nums}
+#sources .sc td:nth-child(2):not(:last-child){font-size:12.5px}
+.math code{font:1.05em/1.6 "Times New Roman","SimSun",serif}
+#article .sc:not(#sources .sc) td{max-width:28em;white-space:normal;overflow-wrap:break-word;min-width:6em}
+#article .sc:not(#sources .sc) th{max-width:22em;white-space:normal;min-width:6em}
+@media(max-width:600px){#sources .sc table{min-width:490px}#sources .sc:first-of-type table{min-width:100%}
+.mast .bars .barline{font-size:13px}.mast .overline{flex-wrap:wrap}
+#sources tr>*:first-child{width:22%}
+article .rail a{gap:5px}.sc .viz{min-width:490px}}
+
+/* Offline mathematical notes and model specifications. */
+.math.typeset{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:12px 14px;font-size:1.11em;scrollbar-width:thin}
+.typeset math{display:block;width:max-content;max-width:none;margin:auto;white-space:nowrap;overflow-wrap:normal;font-family:"Cambria Math","STIX Two Math",math}
+article details.proof{border:1px solid var(--line);border-radius:5px;margin:12px 0;padding:0;background:transparent}
+article .proof>summary{padding:10px 14px;color:var(--sea);font:600 14px/1.6 var(--sans,sans-serif);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.proof>summary::-webkit-details-marker{display:none}
+.proof>summary:after{content:"展开  ＋";font-weight:400;font-size:12px;flex:none}
+.proof[open]>summary:after{content:"收起  −"}
+.proof-body{padding:0 14px 12px;min-width:0}
+.proof-body .sc{max-width:100%}
+@media print{details.proof:not([open])>.proof-body{display:block}}
+
+section .sc, .chapter, .subsection, .proof-body, article, .bars{min-width:0}
+.bars .barline{grid-template-columns:minmax(5.5em,30%) minmax(35px,1fr) minmax(4.8em,max-content);line-height:1.5;min-height:2em;height:auto}
+.bars .barline span:first-child{white-space:normal;overflow-wrap:anywhere}
+.sc tr :is(td,th){overflow-wrap:break-word}
+.paper-tool{margin:1.25em 0;padding:1em 1.15em;border:1px solid var(--line);border-radius:2px;background:color-mix(in srgb,var(--sea) 3%,var(--paper));font-size:.96em}
+.paper-tool>strong,.paper-tool label{display:block;font-weight:600;margin:.3em 0;color:var(--black)}
+.paper-tool button{background:transparent;color:var(--sea);border:1px solid var(--sea);padding:.32em .76em;font:inherit;border-radius:2px;cursor:pointer}
+.paper-tool button[aria-pressed=true]{background:var(--sea);color:var(--paper)}
+.paper-tool .choices{display:flex;flex-wrap:wrap;gap:.48em;margin:.75em 0}
+.paper-tool textarea{display:block;padding:.58em;width:100%;resize:vertical;font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--paper);margin:.35em 0 .86em}
+.paper-tool output{font:500 1em/1.75 var(--sans);white-space:pre-line;display:block;min-height:2em}
+.paper-tool input{width:100%;accent-color:var(--sea)}
+.paper-tool small{display:block;color:var(--mut);margin:.56em 0 0}
+.ties{display:flex;gap:.7em;flex-wrap:wrap;margin:1.4em 0 0;font:14px/1.65 var(--sans)}
+.ties a{padding:.3em 0;border-block-end:1px solid var(--line);color:var(--sea)}
+@media(max-width:520px){.bars .barline{grid-template-columns:minmax(5em,30%) minmax(15px,1fr) max-content;gap:5px}.paper-tool{padding:.9em}.barline strong{font-size:12px}}
+.brand-link{display:flex;gap:8px;align-items:center;font:27px/1 var(--nums);letter-spacing:-.04em;color:var(--black)}
+.brand-link:hover{text-decoration:none}.brand-link svg{height:32px;width:32px;color:var(--sea)}
+.top .wrap{height:62px;max-width:1080px}.top .actions{gap:18px}.top .act:not(.article-back){color:var(--mut)}
+.top .act[aria-pressed=true]{color:var(--sea)}.mast{background:none;border-bottom-color:var(--line)}.mast .meta{letter-spacing:0}
+.mast h1{font-size:clamp(28px,2.5vw,36px);font-family:var(--serif)}.mast h1 span{color:inherit}
+.mast .overline{color:var(--mut)}.mast .overline b{font-weight:500}
+.mast .deck{font:16px/1.65 var(--serif);color:var(--mut)}
+.goBack{font-size:13px;color:var(--sea);display:inline-block}
+.partname{display:block;font:600 17px/1.45 var(--serif);margin:6px 0 15px;letter-spacing:.01em;color:var(--ink)}
+.side-title{letter-spacing:.04em;font-weight:500;font-size:13px;color:var(--mut)}
+.rail a{padding-left:9px}.rail b{font:italic 14px var(--nums);color:var(--ochre)}
+#studyMark{margin-left:auto;display:flex;align-items:center;justify-content:center;width:28px;height:28px;transition:color .15s;color:var(--mut)}
+#studyMark svg{fill:none;stroke:currentColor;stroke-width:1.55;width:17px;height:17px}
+#studyMark[aria-pressed=true] svg{fill:#b1774f;color:#b1774f}
+.crumb{font-size:13px;color:var(--mut)}
+/* 主导航在左侧，保持原始正文与内部跳转。 */
+@media(min-width:921px){
+.layout{max-width:1080px;grid-template-columns:minmax(167px,218px) minmax(0,780px);column-gap:7.3%}
+.layout article{grid-column:2;grid-row:1}.layout aside{grid-column:1;grid-row:1;top:62px}
+.layout aside,.layout article{padding-top:27px}
+}
+@media(max-width:920px){.top .actions{gap:12px}.top .wrap{height:54px}.mast h1{font-size:28px}.mast .deck{font-size:15px}}
+@media(max-width:680px){.top .wrap{height:49px}.top .actions{gap:12px}.brand-link{font-size:22px;gap:5px}.brand-link svg{height:24px;width:24px}
+.top .article-back,.top b.line{display:none}.mast h1{font-size:clamp(21px,6.4vw,28px)}.mast .deck{font-size:14px}
+.mast .meta{font-size:12px}.mast .overline{gap:5px}.mast .when{gap:5px}.top .act:not(.article-back){font-size:12.5px}}
+@media(max-width:450px){.top .actions{gap:11px}.top .act#night svg{display:block}.top .act#night{width:20px}}
+@media(max-width:360px){.brand-link{font-size:19px}.top .actions{gap:8px}.mast .overline{gap:4px}#studyMark{width:21px}.mast .when{font-size:11px}}
+:root[data-night]{color-scheme:dark;--paper:#061d18;--black:#e4ede0;--ink:#e4ede0;--sea:#85d7a6;--mut:#adc3b5;--line:#28463b;--ochre:#d9bc78;--navy:#244939}
+[data-night] :is(.side-title,.links a,.rail a,.section-no,.section-no b,.cap,h2,h3,h4,.partTitle,.back,article .leadTitle,.gloss dt,.meta,summary,.source,.source span){color:var(--mut)}
+[data-night] :is(h2,h3,h4,.partTitle,.links a,.cap){color:var(--ink)}
+[data-night] :is(.gloss dt,.rail a[aria-current],article .leadTitle,.cap b,.links a b,.section-no b,.groupnav button[aria-selected=true]){color:var(--sea)}
+[data-night] .rail a[aria-current]{background:linear-gradient(90deg,#193e31,transparent)}
+[data-night] :is(td,.remakes tr td:first-child){background:#0c2a22;color:var(--ink)}
+[data-night] tr:nth-child(even) td{background:#103229}
+[data-night] tr.em td,[data-night] tr:hover td{background:#20513d;color:#f3f5e9}
+[data-night] :is(td,th,summary,.side-title,.source,dialog,.groupnav,.links a+a,.sc table,.remakes td,.remakes th,.sidefoot){border-color:var(--line)}
+[data-night] .remakes td:before,[data-night] .cap[data-scroll]:after,[data-night] small{color:var(--mut)}
+[data-night] .mast .viz text:not([fill="#006956"]):not([fill="#ae5631"]){fill:var(--ink)}
+[data-night] .mast .viz [fill="#006956"]{fill:#74c69e}
+[data-night] .mast .viz [fill="#ae5631"],[data-night] .mast .viz [fill="#a65224"]{fill:#ebaa82}
+[data-night] .mast figcaption{color:var(--mut);border-color:var(--line)}
+[data-night] :is(.math,.sc .viz,.plotwrap,.ranker,.tree,.note,.main,.block){color:#153c32;--black:#143a31;--sea:#076043;--ink:#132e24;--navy:#173c36;--paper:#f8f9f4;background-color:#f2f5ed;color-scheme:light}
+[data-night] .math{background:none;color:var(--mut)}[data-night] .math img{filter:invert(1) hue-rotate(168deg)}
+[data-night] .tree :is(button,select,.gfoot,.legend){color:#183d36}[data-night] .tree #here{color:#fff}
+[data-night] .tree .gbar select{background:#e9f2ec}[data-night] .arrow{color:var(--mut)}
+[data-night] .block{color:var(--ink)}
+[data-night] .ranker button{color:#153c32}
+
+[data-night] .mast .viz text[fill="#006956"]{fill:#92d9b5}
+[data-night] .mast .viz text[fill="#ae5631"]{fill:#ffb598}
+[data-night] .tree{background:#102c25;color:#e1eede;--ink:#e4ede0;--sea:#94d4ad;--paper:#102c25;border-color:#30564b;color-scheme:dark}
+[data-night] .tree :is(.space){background:radial-gradient(circle,#23453b .85px,transparent 1px) 0 0/16px 16px,#0c241e}
+[data-night] .tree :is(.gbar,.gplay,.gbar select,.geneTitle,.legend,.explain,.gfoot){background:#0f3027;color:#ccdcd0}
+[data-night] .tree :is(button,select,.gfoot,.legend,.gbar select,.geneTitle b,.geneTitle span,.explain b,.explain p,.gplay output){color:#cee1d5;border-color:#335849}
+[data-night] .tree button{background:#163b31}
+[data-night] .tree #here{color:white;background:#07644a}
+[data-night] .tree .tagstage,[data-night] .tree .gsub{fill:#b3d6c4}
+[data-night] .tree .n:not(.current) rect{fill:#1a4036}
+[data-night] .tree .n:not(.current) text{fill:#e4ede0}
+[data-night] .tree .n.chosen rect:first-of-type{stroke:#efc375}
+[data-night] .tree .wire.now{stroke:#95ccaa}
+[data-night] .tree .gbar,[data-night] .tree .gplay{background:#13382c}
+[data-night] .tree .gbar select{color:#e3efdf}
+[data-night] .tree select option{color:#e4ede0;background:#0c241e}
+[data-night] .tree .explain a{color:#a7e8c3}
+@media(max-width:680px){.mast .deck{font-family:var(--sans)}}
+
+.neighbors{width:min(90vw,1080px);margin:0 auto 22px;display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.neighbors a{max-width:48%}.neighbors .next{text-align:right;margin-left:auto}.neighbors small{margin:0 0 4px}
+[data-night] .bars{color:var(--ink)}[data-night] .barchannel{background:#344e45}
+[data-night] .math code{color:var(--ink)}[data-night] .bars small{color:var(--mut)}
+[data-night] .ranker{color:#153c32}
+@media(max-width:680px){.mast .overline .when{max-width:calc(100% - 75px)}.mast .overline{row-gap:4px}.mast .interval{white-space:normal}.mast .meta{gap:6px}.mast .overline>span:not(.when){font-size:12px}.neighbors{font-size:14px}}/* Each diagram follows its own book at night. Keep the controls readable. */
+:root[data-night] body #tree .gbar button:not(#here){background:#182d29;color:#fbf4df;border-color:#66837a}
+:root[data-night] body #tree .gbar button:not(#here):hover{background:#30483e}
+:root[data-night] body #tree .tagstage,:root[data-night] body #tree .gsub{fill:#c2e1d2}
+</style><script>try{if(localStorage.getItem('viridis.night')==='1')document.documentElement.dataset.night=''}catch{}</script></head>
+<body id="top"><a class="skip" href="#article">跳到正文</a><header class="top"><div class="wrap"><a class="brand-link" href="../index.html"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true"><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(0)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(20)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(40)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(60)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(80)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(100)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(120)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(140)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(160)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(180)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(200)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(220)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(240)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(260)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(280)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(300)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(320)"/><ellipse cx="0" cy="-9" rx="4.4" ry="11.4" transform="rotate(340)"/></svg><span>Viridis</span></a><nav class="actions" aria-label="阅读工具"><a class="act article-back" href="../research.html#column/daily-long-short/E">← 返回E 卷</a><button class="act" id="size" aria-pressed="false" aria-label="放大字号" title="放大字号"><span class="uifont">A<i>＋</i></span><span class="txt">字号</span></button><b class="line"></b><button class="act" data-tab="terms" aria-haspopup="dialog">用语</button><button class="act" data-tab="charts" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 4V20H21M7 15l4-6 4 3 5-8"/></svg>图表</button><button class="act" data-tab="toc" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M4 5H20M4 12H20M4 19H16"/></svg>目录</button><button id="night" class="act" aria-label="深色模式"></button></nav></div><div class="track"><div id="bar"></div></div></header>
+
+<main><header class="mast"><div class="wrap single"><div>
+<div class="overline"><b>E1</b><i></i><span class="when"><strong>研究时间</strong><span class="interval"><time datetime="2026-12-28">2026 年 12 月 28 日</time></span></span><button id="studyMark" title="夹入书签" aria-label="夹入书签" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4Z"/></svg></button></div>
+<h1>低分减持领先配对股票，少做一笔仍是有力对照</h1><p class="deck">把减持名单换掉，五年里每年都能看出原名单的优势。把同一笔卖单整个撤掉，原名单的领先幅度就小了约三分之二。</p>
+<div class="meta"><a class="signature" href="../index.html">作者</a><i></i><a class="crumb" href="../research.html#column/daily-long-short/E">日频多空策略　/　E 卷</a><i></i><a href="#tree">查看研究谱系 ↓</a></div></div></div></header>
+<div class="wrap layout"><article id="article"><section id="recap" class="open"><div class="leadTitle">上文提要</div><p>我们持有一篮子复制中证全指的股票。想押注一家公司相对落后，可以卖掉部分可售旧股，让账户比指数少持有它。股价下跌时，这部分少持的股票就少亏了一笔。卖出后还能把钱补到别处，两端一起决定账户偏离指数的方向。</p><p>上一轮，梯度提升树按股票打分，卖低分、买高分，整套策略在开发期领先四个主动对照。对照换成只维持底仓的账户，费后增量就没能通过检验。本篇把一张交易计划分开看，先换卖单，再决定卖出的钱往哪里去。</p><div class="tree" id="tree"><div class="geneTitle"><b>研究谱系</b><span>截至本篇 · 145 个节点</span><button id="pop" aria-label="展开谱系" aria-pressed="false">全屏查看 ⤢</button></div>
+ <div class="gbar"><select id="stages" aria-label="选择研究阶段"><option value="1">1　可卖数量</option><option value="2">2　从现金建仓</option><option value="3">3　五个月末</option><option value="4">4　逐月遮盖</option><option value="5">5　外部核对</option><option value="6">6　补入五期权重</option><option value="7">7　资金与库存</option><option value="8">8　单日减持</option><option value="9">9　提出与筛选</option><option value="10">10　八项比较</option><option value="11">11　后续研究</option><option value="12">12　A3　旧仓与跨日权益</option><option value="13">13　B2　放量后的隔夜回落</option><option value="14">14　A4　分账与独立退出</option><option value="15">15　B3　四条价格线索同场复验</option><option value="16">16　B4　隔夜减持与扩量上限</option><option value="17">17　C1　候选均分与十条名单</option><option value="18">18　C2　逐个挑出十条公式</option><option value="19">19　C3　分格搜索与格内继承</option><option value="20">20　C4　亲缘与追加一席</option><option value="21">21　C5　残差尺度与更新位置</option><option value="22">22　C6　单个冠军与二十席</option><option value="23">23　C7　入围与夺冠的标准</option><option value="24">24　D1　固定预测进入总账</option><option value="25">25　D2　八路并行比较</option><option value="26">26　D3　提升树进入账户</option><option value="27">27　E1　卖单的两个对手</option></select><div><button id="minus" aria-label="缩小谱系">−</button><button id="reset" title="适合宽度" aria-label="重置缩放">100%</button><button id="plus" aria-label="放大谱系">＋</button><button id="here">定位 E1</button></div></div>
+ <div class="space" id="space" role="region" aria-label="可拖动的研究树。方向键平移，加减键缩放，按 Home 或 End 定位到开头或本篇。" tabindex="0"><svg id="forest" xmlns="http://www.w3.org/2000/svg" aria-label="从研究起点到本篇的谱系"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6c948b"/></marker></defs><g id="world"></g></svg></div>
+ <div class="gplay"><button id="play">▶ 从头播放</button><input id="grow" type="range" min="1" max="98" aria-label="谱系生长进度"><output id="step"></output></div><div class="legend"><span>主线</span><span>方法</span><span>局限</span><span>计划</span><span>本篇 E1</span></div>
+ <div class="explain"><b id="nTitle">本篇位置</b><p id="nText"></p><a id="inside" href="#article">读这一段 →</a></div><div class="gfoot">拖动画布，双指或 Ctrl ＋ 滚轮缩放。点节点看说明，虚线表示跨阶段联系。</div></div><small>沿用已有手札的谱系，据结题记录补入本篇和相关旁支。实线连接研究步骤与归纳，虚线标出关联。图上先后表示阅读与依赖关系，实际日期见下方。</small><nav class="timeline" aria-label="研究时间线"><a href="#r1"><b>12 月 28 日</b>按减持标的和资金去向分成六组</a><a href="#r3"><b>12 月 28 日</b>恢复被动账户，对照不下单</a><a href="#r4"><b>12 月 28 日</b>把多头分为风险补偿与高分倾斜</a></nav></section><section id="c1" class="chapter"><div class="section-no"><b>01</b><i></i>两个对手</div><h2>一笔卖单有两个对手</h2><p>假设昨日已持有甲和乙，今天同样能卖出各一万元。卖甲以后少亏十元，卖乙以后多亏二十元，两种选择差三十元。要给“卖甲”记功，还得先问账户本来准备做什么。若当日可以一股也不卖，卖甲只增加了十元。</p><p>真实账户还会改变明天可卖的东西。今天减持甲，明天要是买不回来，后天能用的旧股就少了。连续记账能看见这种后果，也让两条路径渐渐失去相同的起点。我们先看后果有多大，随后再把起点固定下来。</p></section><section id="c2" class="chapter"><div class="section-no"><b>02</b><i></i>分母与恒等式</div><h2>把少亏和多赚写在同一把尺上</h2><p>设某天低分名单能安排的减持金额为 Q。低分卖单记作 S，换成其他股票的卖单记作 M，只按底仓规则重平衡的账户记作 P。三个账户都从昨天收盘的同一份 P 出发，次日收盘后的总资产记作 V。先把相对底仓的费用和持仓变化全算进去。</p><div class="math typeset" tabindex="0" data-tex="d_X=10^4\frac{V_X-V_P}{Q},\qquad d_S-d_M=10^4\frac{V_S-V_M}{Q}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>d</mi><mi>X</mi></msub><mo>&#x0003D;</mo><msup><mn>10</mn><mn>4</mn></msup><mfrac><mrow><msub><mi>V</mi><mi>X</mi></msub><mo>&#x02212;</mo><msub><mi>V</mi><mi>P</mi></msub></mrow><mrow><mi>Q</mi></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>d</mi><mi>S</mi></msub><mo>&#x02212;</mo><msub><mi>d</mi><mi>M</mi></msub><mo>&#x0003D;</mo><msup><mn>10</mn><mn>4</mn></msup><mfrac><mrow><msub><mi>V</mi><mi>S</mi></msub><mo>&#x02212;</mo><msub><mi>V</mi><mi>M</mi></msub></mrow><mrow><mi>Q</mi></mrow></mfrac></mrow></math></div><p>一万元的目标，每一元差额就是一个基点，写作 1 bp。若配对只找到八千元的股票，仍除以原来的一万元。否则，越难执行的名单越能靠缩小分母改变成绩。Q 为零的起点按协议计零。每天用同一个分母，取均值后等式仍成立。</p><div class="note">连续账户另有一把尺。先算两个总账户每日收益率的差，再取均值乘 242，换成年化基点。它与单次减持金额上的基点无法直接比较。</div></section><section id="c3" class="chapter"><div class="section-no"><b>03</b><i></i>六条策略</div><h2>三种资金去向共用两套卖出原则</h2><p>在反复使用的开发样本 D01 内，取 2016 至 2020 年的 20 个季度，沿用既有预测。2011 年起步的四亿元底仓与一亿元主动资金在 2016 年没有重置。每天 14:45 定计划，先给底仓预留旧股，保护已有多仓。主动卖单只能动用昨日及更早买入、当时已解锁的余额。</p><p>把低分名单换成同行业、历史风险、库存和流动性尽量接近的名单。各替代策略用四条随机路径，先按日平均。两套减持各配三种资金去向，得到六组连续账户。以下各列都减去了零主动底仓 P 的收益。</p><div class="cap" id="item1"><b>表 1</b><span>五年共 1,218 个账户日的费后年化增量，单位为 bp</span></div><div class="sc" tabindex="0"><table><thead><tr><th>卖出后</th><th>低分减持</th><th>配对减持</th><th>两者之差</th></tr></thead><tbody><tr><td data-key="卖出后">买高分股</td><td data-key="低分减持">A　+25.74</td><td data-key="配对减持">D　−56.52</td><td data-key="两者之差">+82.26</td></tr><tr><td data-key="卖出后">留现金</td><td data-key="低分减持">B　+43.13</td><td data-key="配对减持">E　−43.36</td><td data-key="两者之差">+86.49</td></tr><tr><td data-key="卖出后">补成分股</td><td data-key="低分减持">C　+62.53</td><td data-key="配对减持">F　−27.51</td><td data-key="两者之差">+90.04</td></tr></tbody></table></div><p>成分股方案按已知指数权重和历史市场敏感度补买最多 100 只股票。每条路径都要经过整手、限价和现金检查，14:47 到 14:56 每分钟共用 1% 成交容量，未成交的后果由各自承担。</p></section><section id="c4" class="chapter"><div class="section-no"><b>04</b><i></i>实际偏离</div><h2>计划匹配之后，持仓仍会分开</h2><p>三行差额经十五项联合校正后，p 值都是 0.0098。只看第一行，低分方案领先 82.26 bp，其中配对方案自己落后底仓 56.52 bp。三行右端的优势都经得住统计筛选，低分一列却没有一项能确认胜过底仓。</p><p>实际尚未补回的减持金额，低分组比对应配对组高 12.55%、15.68%、17.11%。留现金一行的跟踪风险甚至达到对手的 2.19 倍。名单换了，持有多少和持续多久也变了。把几组的年化数字除以持仓比例，无法还原同一批可售股票与成交机会。</p></section><section id="c5" class="chapter"><div class="section-no"><b>05</b><i></i>两轮拆解</div><h2>还原昨日底仓，再给多头规定任务</h2><p>第二轮沿两条线推进。卖出端每次都借用同一份被动账户，检验换股票和不卖的差别。买入端保留连续账本，看买入能否抵消减持带来的行业与市场偏移。</p><div class="cap" id="item2"><b>表 2</b><span>重做记录与取舍</span></div><div class="remakes"><table><thead><tr><th>实验</th><th>遇到的问题</th><th>保留了什么</th><th>改变了什么</th><th>为什么这样改</th><th>结果与取舍</th></tr></thead><tbody><tr><td data-key="实验"><a href="#r1">换掉低分名单 ↗</a></td><td data-key="遇到的问题">策略一起改难归因</td><td data-key="保留了什么">多头规则</td><td data-key="改变了什么">减持股票</td><td data-key="为什么这样改">给选股找近邻</td><td data-key="结果与取舍">三组均领先，持仓有差</td></tr><tr><td data-key="实验"><a href="#r2">替换资金去向 ↗</a></td><td data-key="遇到的问题">多头可能抵消防守收益</td><td data-key="保留了什么">减持原则</td><td data-key="改变了什么">现金或成分股</td><td data-key="为什么这样改">辨认多头贡献</td><td data-key="结果与取舍">六项均未确认</td></tr><tr><td data-key="实验"><a href="#r3">从零主动底仓再出发 ↗</a></td><td data-key="遇到的问题">昨日库存不同</td><td data-key="保留了什么">同一份旧仓</td><td data-key="改变了什么">换股或不卖</td><td data-key="为什么这样改">去除前日路径差</td><td data-key="结果与取舍">换股领先，独立增值未决</td></tr><tr><td data-key="实验"><a href="#r4">买入补偿风险 ↗</a></td><td data-key="遇到的问题">分数和风险混在一起</td><td data-key="保留了什么">低分卖出原则</td><td data-key="改变了什么">多头组合目标</td><td data-key="为什么这样改">检查高分偏好</td><td data-key="结果与取舍">跟踪风险降低，额外收益待证</td></tr></tbody></table></div></section><section id="r1" class="subsection"><a class="back" href="#c5">第五节　·　返回重做记录 ↑</a><h3 class="partTitle">换掉低分名单</h3><p>低分股与配对股在第一轮允许重合。以补成分股的 C 和 F 为例，双方均利用自己的可行额度。已配金额占比达 98.67%，两份名单仍有约 17% 的加权重叠，低分组实际在外金额高 17.11%。连续五年累计期末资产相差 4,476.82 万元，包含本金路径分化后的后果。</p></section><section id="r2" class="subsection"><a class="back" href="#c5">第五节　·　返回重做记录 ↑</a><h3 class="partTitle">替换资金去向</h3><p>维持低分减持，补成分股比直接买高分股年化多 36.79 bp。单项 p 值为 0.0454，计入同时比较的十五项后为 0.3632。单看这张成绩单挑出的 C 相对底仓也只有校正后 p 为 0.226。两种减持原则下各做三次多头比较，六项的减持额度条件达标，风险和统计条件都没有同时满足。</p></section><section id="r3" class="subsection"><a class="back" href="#c5">第五节　·　返回重做记录 ↑</a><h3 class="partTitle">从零主动底仓再出发</h3><p>每次只减持，次日同一时刻试着回补一回。替代股这次须在原低分尾部以外。共 1,198 个起点，包含两个空信号，窗口重叠，不能串成净值。次日收盘，低分组平均仍有 127.44 万元未补回，按收盘估值记入资产。</p><div class="cap" id="item3"><b>图 1</b><span>一次卖出与次日回补后的三种比较</span></div><figure class="bars"><figcaption>一次卖出与次日回补后的三种比较</figcaption><div class="barline"><span>低分减配对</span><span class="barchannel"><i style="left:40.6576%;width:59.3424%;background:#006453"></i><b style="left:40.6576%"></b></span><strong>31.706536880377</strong></div><div class="barline"><span>低分减底仓</span><span class="barchannel"><i style="left:40.6576%;width:18.6848%;background:#006453"></i><b style="left:40.6576%"></b></span><strong>9.9832658408331</strong></div><div class="barline"><span>配对减底仓</span><span class="barchannel"><i style="left:0%;width:40.6576%;background:#b25833"></i><b style="left:40.6576%"></b></span><strong>-21.7232710395439</strong></div><small>五年每个起点等权，单位为原减持目标上的 bp。各项先用原数计算，再分别四舍五入。</small></figure><p>低分组费前每次多 25.43 bp，按原成交核算的增量费用占 15.45 bp。费后相对底仓多 9.98 bp，八项校正后 p 为 0.126。配对组相对底仓少 21.72 bp，校正后 p 为 0.0008。两组的差额有很大一部分来自配对组自身的损失。</p><p>这次金额配对覆盖了 98.77%，低分组实际在外金额仍高 10.63%，回补额高 13.38%，日风险高 14.26%，均超过原来允许的 10% 偏差。</p></section><section id="r4" class="subsection"><a class="back" href="#c5">第五节　·　返回重做记录 ↑</a><h3 class="partTitle">买入补偿风险</h3><p>先用 G 抵消减持留下的市场、行业、规模、成交额和波动差异，再让 H 额外偏好高分。相对补买成分股的 C，G 的年化跟踪风险从 65.43 降至 28.41 bp，对底仓的费后年化增量也从 62.53 降至 27.70 bp。</p><details class="proof"><summary>组合按三次线性规划分配买入金额</summary><div class="proof-body"><p>先把各项敞口差取绝对值。市场敏感度差除以 0.05、行业绝对差之和除以 0.20，规模、成交额、波动分位差分别除以 0.10，再把这些项目相加并最小化。单股上限为共同预算的 2%，计划内自主换仓限于可配金额的 10%。</p><p>把目标值限制在最小值加 0.20 以内，第二次尽量保留旧多仓。第三次允许少保留可配金额的 0.5%，在剩下的选择中偏向指数权重分位较高者。只有 H 再把同权重的预测分位加进目标。连续金额向下取整到手，再按余数补足并检查换仓约束。</p></div></details><p>H 真实买入的平均分位比 G 高 31.10 个百分点，年化多 9.86 bp，跟踪风险却高出 20.79%，校正后 p 为 0.201。换成最初直接买入高分股的 A 作对手，H 费后年化多 11.81 bp，固定原成交加回费用后反而少 16.21 bp。这里减少的费用拖累达 28.02 bp，只解释既有成交。交易费若真的改变，资金路径可能随之改变。</p></section><section id="c6" class="chapter"><div class="section-no"><b>06</b><i></i>判断</div><h2>留下低分名单，同时保留不下单的选择</h2><p>已知的是，在这五年里，三种资金去向都保留了低分减持相对配对减持的优势。固定起点以后，换股的方向依然一致。</p><p>需要收窄的是对选股的归功。配对组本身落后，实际持仓和风险又有差距。高分买入减少了多少净损失，也取决于和哪套交易规则比较。</p><p>仍未看清的是，每天重复减持，哪部分收入能在回补和费用之后留下。一次试卖结束时还有未补回的旧账，连续账户明天得接着处理。</p><p>下一步先把旧账拎出来。当一只股票刚离开最低一成，究竟按原计划买回，还是继续少持它一天，直接决定下一张买单和能腾出的新额度。</p></section><section id="sources" class="chapter"><h2>编号与证据范围</h2><div class="cap" id="item4"><b>表 3</b><span>原始写法与本文用语</span></div><div class="sc" tabindex="0"><table><thead><tr><th>原始写法</th><th>本文含义</th></tr></thead><tbody><tr><td data-key="原始写法">GB</td><td data-key="本文含义">梯度提升树。本篇沿用每季前推的股票分数。</td></tr><tr><td data-key="原始写法">P</td><td data-key="本文含义">零主动账户，只做既定底仓的重平衡并计费。</td></tr><tr><td data-key="原始写法">在外减持</td><td data-key="本文含义">已卖掉、仍未补回的股票按当时价格计量的金额。</td></tr><tr><td data-key="原始写法">跟踪风险</td><td data-key="本文含义">相对 P 的收益差波动。连续账户按年化基点表示。</td></tr><tr><td data-key="原始写法">Holm 校正</td><td data-key="本文含义">按从小到大的顺序对同一组比较的 p 值作多重检验调整。</td></tr></tbody></table></div><small>研究时间依据　按 L3、L4 两次正式批次的 UTC 编号及实验日志记日。下文的五年指回放市场日期。</small><div class="cap" id="item5"><b>表 4</b><span>研究记录及可核对范围</span></div><div class="sc" tabindex="0"><table><thead><tr><th>阶段</th><th>档案或运行编号</th><th>用途与限制</th></tr></thead><tbody><tr><td data-key="阶段">连续替换</td><td data-key="档案或运行编号">L3.1、L3.2 · 20261228T170730Z</td><td data-key="用途与限制">六组、十五项比较与成交后可比性</td></tr><tr><td data-key="阶段">起点与补偿</td><td data-key="档案或运行编号">L4.1、L4.2 · 20261228T212305Z</td><td data-key="用途与限制">重置试卖、连续账户及八项联合校正</td></tr></tbody></table></div><p>两轮重复使用同一开发期，未进入选择期或样本外。回放计历史费用，未另模拟冲击。</p><p>两轮主比较分别按 60 日相关性口径和分块重采样核对，另有 120 日敏感性检查。起点间存在重叠。</p><p>L4 修正季度交接及行情游标后重新执行。只采用正式批次，旧批次未并入统计。</p></section></article>
+<aside><a class="goBack" href="../research.html#column/daily-long-short/E">← 日频多空策略　/　E 卷</a><a class="partname" href="../research.html#column/daily-long-short/E">减持、回补与替代选择</a><div class="side-title">本篇导读</div><nav class="rail" aria-label="本文分节"><a href="#recap"><b>序</b>上文提要</a><a href="#tree"><b>图</b>研究谱系</a><a href="#c1"><b>01</b>两个对手</a><a href="#c2"><b>02</b>分母与恒等式</a><a href="#c3"><b>03</b>六条策略</a><a href="#c4"><b>04</b>实际偏离</a><a href="#c5"><b>05</b>两轮拆解</a><a href="#c6"><b>06</b>判断</a><a href="#sources"><b>附</b>编号与档案</a></nav>
+<div class="sidefoot"><button class="jump" data-tab="charts">图表索引</button><a href="#top">回到顶部 ↑</a></div></aside></div></main>
+<footer class="wrap reader-foot"><a href="../research.html#column/daily-long-short/E">← 返回E 卷</a><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="panel" aria-label="文章导航"><div class="groupnav"><div><button id="btn-toc" data-tab="toc" aria-selected="true" aria-controls="toc">文章目录</button><button id="btn-charts" data-tab="charts" aria-selected="false" aria-controls="charts">图表索引</button><button id="btn-terms" data-tab="terms" aria-selected="false" aria-controls="terms">用语速查</button></div><button class="close" id="exit" aria-label="关闭">×</button></div>
+<nav id="toc" class="links" aria-label="全部标题"><a href="#recap"><b>序</b>上文提要</a><a href="#tree"><b>图</b>研究谱系</a><a href="#c1"><b>01</b>一笔卖单有两个对手</a><a href="#c2"><b>02</b>把少亏和多赚写在同一把尺上</a><a href="#c3"><b>03</b>三种资金去向共用两套卖出原则</a><a href="#c4"><b>04</b>计划匹配之后，持仓仍会分开</a><a href="#c5"><b>05</b>还原昨日底仓，再给多头规定任务</a><a href="#r1"><b>5.1</b>换掉低分名单</a><a href="#r2"><b>5.2</b>替换资金去向</a><a href="#r3"><b>5.3</b>从零主动底仓再出发</a><a href="#r4"><b>5.4</b>买入补偿风险</a><a href="#c6"><b>06</b>留下低分名单，同时保留不下单的选择</a><a href="#sources"><b>附</b>编号与证据范围</a></nav>
+<nav id="charts" class="links" aria-label="图表索引" hidden><a href="#item1"><b>表 1</b>五年共 1,218 个账户日的费后年化增量，单位为 bp</a><a href="#item2"><b>表 2</b>重做记录与取舍</a><a href="#item3"><b>图 1</b>一次卖出与次日回补后的三种比较</a><a href="#item4"><b>表 3</b>原始写法与本文用语</a><a href="#item5"><b>表 4</b>研究记录及可核对范围</a></nav>
+<div id="terms" class="links gloss" hidden><dl><dt>GB</dt><dd>梯度提升树。本篇沿用每季前推的股票分数。</dd><dt>P</dt><dd>零主动账户，只做既定底仓的重平衡并计费。</dd><dt>在外减持</dt><dd>已卖掉、仍未补回的股票按当时价格计量的金额。</dd><dt>跟踪风险</dt><dd>相对 P 的收益差波动。连续账户按年化基点表示。</dd><dt>Holm 校正</dt><dd>按从小到大的顺序对同一组比较的 p 值作多重检验调整。</dd></dl><a href="#sources">查看实验编号与资料 →</a></div></dialog>
+<script type="application/json" id="gene">{"code": "E1", "focus": "C27z", "width": 1044, "height": 12466, "nodes": [{"id": "C1a", "x": 522, "y": 101, "s": 1, "l": ["相对低配", "先看手上有多少股"], "text": "相对低配 · 先看手上有多少股", "type": "spine", "role": "主线", "anchor": "", "info": "相对低配 · 先看手上有多少股", "order": 0}, {"id": "C1b", "x": 522, "y": 199, "s": 1, "l": ["全部过夜库存", "修正昨日新增口径"], "text": "全部过夜库存 · 修正昨日新增口径", "type": "review", "role": "观察与限制", "anchor": "", "info": "全部过夜库存 · 修正昨日新增口径", "order": 0}, {"id": "C1c", "x": 522, "y": 297, "s": 1, "l": ["116 日容量", "预留被动卖量"], "text": "116 日容量 · 预留被动卖量", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "116 日容量 · 预留被动卖量", "order": 0}, {"id": "C1d", "x": 522, "y": 395, "s": 1, "l": ["组内调剂", "有些股票超出目标"], "text": "组内调剂 · 有些股票超出目标", "type": "review", "role": "观察与限制", "anchor": "", "info": "组内调剂 · 有些股票超出目标", "order": 0}, {"id": "C2a", "x": 357, "y": 599, "s": 2, "l": ["中证全指", "权重延迟五日"], "text": "中证全指 · 权重延迟五日", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "中证全指 · 权重延迟五日", "order": 0}, {"id": "C2b", "x": 687, "y": 599, "s": 2, "l": ["日行情与公司行动", "对齐代码与权益"], "text": "日行情与公司行动 · 对齐代码与权益", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "日行情与公司行动 · 对齐代码与权益", "order": 0}, {"id": "C2c", "x": 522, "y": 697, "s": 2, "l": ["5 亿元账户", "逐日冻结一个净单"], "text": "5 亿元账户 · 逐日冻结一个净单", "type": "spine", "role": "主线", "anchor": "", "info": "5 亿元账户 · 逐日冻结一个净单", "order": 0}, {"id": "C2d", "x": 357, "y": 795, "s": 2, "l": ["股息与跟踪", "两种指数对照"], "text": "股息与跟踪 · 两种指数对照", "type": "review", "role": "观察与限制", "anchor": "", "info": "股息与跟踪 · 两种指数对照", "order": 0}, {"id": "C2e", "x": 687, "y": 795, "s": 2, "l": ["交易可行性", "无价和回款时序"], "text": "交易可行性 · 无价和回款时序", "type": "review", "role": "观察与限制", "anchor": "", "info": "交易可行性 · 无价和回款时序", "order": 0}, {"id": "C3a", "x": 522, "y": 999, "s": 3, "l": ["五个月缺权重", "旧份额影响 108 日"], "text": "五个月缺权重 · 旧份额影响 108 日", "type": "spine", "role": "主线", "anchor": "", "info": "五个月缺权重 · 旧份额影响 108 日", "order": 0}, {"id": "C3b", "x": 522, "y": 1097, "s": 3, "l": ["按生效日复原", "前推和反查一致"], "text": "按生效日复原 · 前推和反查一致", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "按生效日复原 · 前推和反查一致", "order": 0}, {"id": "C3c", "x": 522, "y": 1195, "s": 3, "l": ["对照原有持仓", "调出股仍在账上"], "text": "对照原有持仓 · 调出股仍在账上", "type": "review", "role": "观察与限制", "anchor": "", "info": "对照原有持仓 · 调出股仍在账上", "order": 0}, {"id": "C4a", "x": 522, "y": 1399, "s": 4, "l": ["168 个检验月", "只遮当月答案"], "text": "168 个检验月 · 只遮当月答案", "type": "spine", "role": "主线", "anchor": "", "info": "168 个检验月 · 只遮当月答案", "order": 0}, {"id": "C4b", "x": 522, "y": 1497, "s": 4, "l": ["校正价格与股数", "估入调入股"], "text": "校正价格与股数 · 估入调入股", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "校正价格与股数 · 估入调入股", "order": 0}, {"id": "C4c", "x": 357, "y": 1595, "s": 4, "l": ["改进上限", "给新股真实权重"], "text": "改进上限 · 给新股真实权重", "type": "review", "role": "观察与限制", "anchor": "", "info": "改进上限 · 给新股真实权重", "order": 0}, {"id": "C4d", "x": 687, "y": 1595, "s": 4, "l": ["全体重算", "供应商股本偏差"], "text": "全体重算 · 供应商股本偏差", "type": "review", "role": "观察与限制", "anchor": "", "info": "全体重算 · 供应商股本偏差", "order": 0}, {"id": "C5a", "x": 357, "y": 1799, "s": 5, "l": ["校准共同股票", "由两个扩至四个指数"], "text": "校准共同股票 · 由两个扩至四个指数", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "校准共同股票 · 由两个扩至四个指数", "order": 0}, {"id": "C5b", "x": 687, "y": 1799, "s": 5, "l": ["多期历史", "缩小舍入区间"], "text": "多期历史 · 缩小舍入区间", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "多期历史 · 缩小舍入区间", "order": 0}, {"id": "C5c", "x": 522, "y": 1897, "s": 5, "l": ["联合估计", "保留改善与恶化"], "text": "联合估计 · 保留改善与恶化", "type": "spine", "role": "主线", "anchor": "", "info": "联合估计 · 保留改善与恶化", "order": 0}, {"id": "C5d", "x": 357, "y": 1995, "s": 5, "l": ["2019 年前十", "核对缺月局部真值"], "text": "2019 年前十 · 核对缺月局部真值", "type": "review", "role": "观察与限制", "anchor": "", "info": "2019 年前十 · 核对缺月局部真值", "order": 0}, {"id": "C5e", "x": 687, "y": 1995, "s": 5, "l": ["相邻月份与点位", "只作事后检查"], "text": "相邻月份与点位 · 只作事后检查", "type": "review", "role": "观察与限制", "anchor": "", "info": "相邻月份与点位 · 只作事后检查", "order": 0}, {"id": "C5f", "x": 522, "y": 2093, "s": 5, "l": ["账本与估计分开", "保留后续检验机会"], "text": "账本与估计分开 · 保留后续检验机会", "type": "spine", "role": "主线", "anchor": "", "info": "账本与估计分开 · 保留后续检验机会", "order": 0}, {"id": "C6a", "x": 357, "y": 2297, "s": 6, "l": ["补到五份权重", "核对原先的估计"], "text": "补到五份权重 · 核对原先的估计", "type": "review", "role": "观察与限制", "anchor": "", "info": "五份历史记录与复原成分名单吻合，先检验原先估计的仓位差。", "order": 0}, {"id": "C6b", "x": 687, "y": 2297, "s": 6, "l": ["复现 174 期旧账", "控制输入变化"], "text": "复现 174 期旧账 · 控制输入变化", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "固定初始资金、费表和交易时钟，重跑 174 期旧账并比对 21 份原文件。", "order": 0}, {"id": "C6c", "x": 522, "y": 2395, "s": 6, "l": ["只补五份实值", "比较跟踪误差"], "text": "只补五份实值 · 比较跟踪误差", "type": "spine", "role": "主线", "anchor": "", "info": "只把五期实际权重接回，比较两条指数下相同交易日的波动。", "order": 0}, {"id": "C6d", "x": 522, "y": 2493, "s": 6, "l": ["平移 108 个日期", "核对持仓收益"], "text": "平移 108 个日期 · 核对持仓收益", "type": "review", "role": "观察与限制", "anchor": "", "info": "新成交从次日承担价格变化。平移原有的 108 个日期，核对两组跟踪差。", "order": 0}, {"id": "C7a", "x": 522, "y": 2697, "s": 7, "l": ["先留被动卖量", "合并一笔净单"], "text": "先留被动卖量 · 合并一笔净单", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "把账面可用、被动卖量、新增卖量和相对低配分开。", "order": 0}, {"id": "C7b", "x": 522, "y": 2795, "s": 7, "l": ["21 档账户", "从现金独立建仓"], "text": "21 档账户 · 从现金独立建仓", "type": "spine", "role": "主线", "anchor": "", "info": "10 万至 100 亿元逐档从现金开始，保留各自后续的现金和持仓。", "order": 0}, {"id": "C7c", "x": 522, "y": 2893, "s": 7, "l": ["本金随时间变化", "核对期初净值"], "text": "本金随时间变化 · 核对期初净值", "type": "review", "role": "观察与限制", "anchor": "", "info": "2011 年起步的账户到 2025 年已经远离初始本金，追加同日等额投入的对照。", "order": 0}, {"id": "C7d", "x": 522, "y": 2991, "s": 7, "l": ["近期等额建仓", "再看整手约束"], "text": "近期等额建仓 · 再看整手约束", "type": "spine", "role": "主线", "anchor": "", "info": "从最后十二期的首个执行日重新建仓。检查无配股与无成交的空表。", "order": 0}, {"id": "C8a", "x": 522, "y": 3195, "s": 8, "l": ["一笔卖出 500 股", "低配只有 480 股"], "text": "一笔卖出 500 股 · 低配只有 480 股", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "用股票 000007 的当日持仓和价格试算，500 股合并卖出，480 股归入低配。", "order": 0}, {"id": "C8b", "x": 357, "y": 3293, "s": 8, "l": ["原卖费只扣一次", "分开维护与减持"], "text": "原卖费只扣一次 · 分开维护与减持", "type": "spine", "role": "主线", "anchor": "", "info": "同股合并收费。额外卖费与不加减持情景时的被动卖费作差。", "order": 0}, {"id": "C8c", "x": 687, "y": 3293, "s": 8, "l": ["回看额度最低日", "逐股减持的上限"], "text": "回看额度最低日 · 逐股减持的上限", "type": "review", "role": "观察与限制", "anchor": "", "info": "在完整长样本中回看减持额度最小的一天，确定低分位以外的边界。", "order": 0}, {"id": "C8d", "x": 522, "y": 3391, "s": 8, "l": ["复制与减持能力", "分别给出结论"], "text": "复制与减持能力 · 分别给出结论", "type": "spine", "role": "主线", "anchor": "", "info": "低跟踪误差无法单独保证某日的成交能力。实际名单和连续库存仍待检验。", "order": 0}, {"id": "C9a", "x": 522, "y": 3595, "s": 9, "l": ["文献与交易问题", "三种提问方式"], "text": "文献与交易问题 · 三种提问方式", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "文献与交易问题 · 三种提问方式", "order": 0}, {"id": "C9b", "x": 522, "y": 3693, "s": 9, "l": ["21 个专题", "151 条原题"], "text": "21 个专题 · 151 条原题", "type": "spine", "role": "主线", "anchor": "", "info": "21 个专题 · 151 条原题", "order": 0}, {"id": "C9c", "x": 522, "y": 3791, "s": 9, "l": ["定义对照", "每题一个主比较"], "text": "定义对照 · 每题一个主比较", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "定义对照 · 每题一个主比较", "order": 0}, {"id": "C9d", "x": 522, "y": 3889, "s": 9, "l": ["取数与推断", "98 项尝试，56 项可检验"], "text": "取数与推断 · 98 项尝试，56 项可检验", "type": "spine", "role": "主线", "anchor": "", "info": "取数与推断 · 98 项尝试，56 项可检验", "order": 0}, {"id": "C9e", "x": 522, "y": 3987, "s": 9, "l": ["第九步与月末", "保留原判，修正时点"], "text": "第九步与月末 · 保留原判，修正时点", "type": "review", "role": "观察与限制", "anchor": "", "info": "第九步与月末 · 保留原判，修正时点", "order": 0}, {"id": "C9f", "x": 522, "y": 4085, "s": 9, "l": ["八项通过", "回到各自的计量对象"], "text": "八项通过 · 回到各自的计量对象", "type": "spine", "role": "主线", "anchor": "", "info": "八项通过 · 回到各自的计量对象", "order": 0}, {"id": "C10a", "x": 192, "y": 4289, "s": 10, "l": ["低开回补", "旧仓与双边费用"], "text": "低开回补 · 旧仓与双边费用", "type": "review", "role": "观察与限制", "anchor": "", "info": "低开股的午前回补。价格差能否付清费用？组差 +21.99 bp，静态余量 −5.63 bp。", "order": 0}, {"id": "C10b", "x": 522, "y": 4289, "s": 10, "l": ["隔夜赢家", "两段相减与相加"], "text": "隔夜赢家 · 两段相减与相加", "type": "spine", "role": "主线", "anchor": "", "info": "隔夜赢家的日间回吐。隔夜优势能否留到月底？时段差 +485.58 bp，整月差 +38.16 bp。", "order": 0}, {"id": "C10c", "x": 852, "y": 4289, "s": 10, "l": ["同行跟随", "互换预测方向"], "text": "同行跟随 · 互换预测方向", "type": "spine", "role": "主线", "anchor": "", "info": "流动性龙头与同行补涨。到底谁在领先？每强 1 个百分点，同行多涨 3.63 bp，方向待核。", "order": 0}, {"id": "C10d", "x": 192, "y": 4387, "s": 10, "l": ["尾盘放量", "从半笔还原到全额"], "text": "尾盘放量 · 从半笔还原到全额", "type": "spine", "role": "主线", "anchor": "", "info": "尾盘放量与半笔买单。延后买入能否省钱？半单 +22.08 bp，底仓净买单 +8.92 bp。", "order": 0}, {"id": "C10e", "x": 522, "y": 4387, "s": 10, "l": ["邻股齐跌", "保留全部持仓重估"], "text": "邻股齐跌 · 保留全部持仓重估", "type": "review", "role": "观察与限制", "anchor": "", "info": "邻股齐跌与卖出损耗。卖得差，还是拿着也跌？最不利差 +2.92 bp，留仓仍差 +2.32 bp。", "order": 0}, {"id": "C10f", "x": 852, "y": 4387, "s": 10, "l": ["加价一分", "覆盖与触及"], "text": "加价一分 · 覆盖与触及", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "买价提高一分钱。分钟行情能否判断买到？覆盖差 +12.59 个百分点，触价差 −0.52。", "order": 0}, {"id": "C10g", "x": 357, "y": 4485, "s": 10, "l": ["累计取整", "申报时点与费用"], "text": "累计取整 · 申报时点与费用", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "三笔买单何时取整。拆单会丢掉多少申报量？可提前报的金额占比多 2.77 个百分点。", "order": 0}, {"id": "C10h", "x": 687, "y": 4485, "s": 10, "l": ["整手带余股", "核对收盘持仓"], "text": "整手带余股 · 核对收盘持仓", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "余股能否随整手减持。账上有股却减不到位？静态上限改善 0.0254 bp，重放约 0.0132 bp。", "order": 0}, {"id": "C11a", "x": 357, "y": 4689, "s": 11, "l": ["五条价格线索", "没有被动单还能选股吗"], "text": "五条价格线索 · 没有被动单还能选股吗", "type": "review", "role": "观察与限制", "anchor": "", "info": "五条价格线索 · 没有被动单还能选股吗", "order": 0}, {"id": "C11b", "x": 687, "y": 4689, "s": 11, "l": ["三项申报规则", "固定目标再看账户"], "text": "三项申报规则 · 固定目标再看账户", "type": "review", "role": "观察与限制", "anchor": "", "info": "三项申报规则 · 固定目标再看账户", "order": 0}, {"id": "C11c", "x": 522, "y": 4787, "s": 11, "l": ["下一项计划", "尾盘到次早的可交易价差"], "text": "下一项计划 · 尾盘到次早的可交易价差", "type": "planbox", "role": "计划", "anchor": "", "info": "下一项计划 · 尾盘到次早的可交易价差", "order": 0}, {"id": "C12a", "x": 522, "y": 4991, "s": 12, "l": ["A3", "旧仓与跨日权益"], "text": "A3 · 旧仓与跨日权益", "type": "spine", "role": "主线", "anchor": "", "info": "登记日上午的卖单只成交了 1,000 股。九天后，两本账之间又多出 300 股的差距。把逐笔成交接回连续账户，得让登记日的库存一路走到缴款和解锁。", "order": 0}, {"id": "C12b", "x": 192, "y": 5089, "s": 12, "l": ["换窗和换限价锚", "同样本领先，全部意图未定"], "text": "换窗和换限价锚 · 同样本领先，全部意图未定", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "缺价可能改变排序　改变延时、量限和时段　同样本领先，全部意图未定", "order": 0}, {"id": "C12c", "x": 522, "y": 5089, "s": 12, "l": ["旧仓与付款顺序", "64 天的实际买入依赖卖款"], "text": "旧仓与付款顺序 · 64 天的实际买入依赖卖款", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "单笔可发不保证同批可付　分别核对试卖和现金　64 天的实际买入依赖卖款", "order": 0}, {"id": "C12d", "x": 852, "y": 5089, "s": 12, "l": ["四档被动底仓", "查看记录 3"], "text": "四档被动底仓 · 查看记录 3", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "可用股票随本金变化　分别从现金建仓并连续滚动　一亿元时足手覆盖接近 99%", "order": 0}, {"id": "C12e", "x": 522, "y": 5187, "s": 12, "l": ["配股登记与解锁", "总持股和可卖数分开结转"], "text": "配股登记与解锁 · 总持股和可卖数分开结转", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "上市日尚未在期内给出　让无确定日期的配股继续锁定　总持股和可卖数分开结转", "order": 0}, {"id": "C12z", "x": 522, "y": 5285, "s": 12, "l": ["A3 · 判断与边界", "取舍"], "text": "A3 · 判断与边界 · 取舍", "type": "review", "role": "观察与限制", "anchor": "", "info": "在这笔登记日试卖中，卖出 1,000 股使期末总持股少 1,300 股，可卖数只少 1,000 股。多出来的 300 股差额都在锁定部分。", "order": 0}, {"id": "C13a", "x": 522, "y": 5489, "s": 13, "l": ["B2", "放量后的隔夜回落"], "text": "B2 · 放量后的隔夜回落", "type": "spine", "role": "主线", "anchor": "", "info": "同一批股票，按成交量判断买卖方向，比单看涨幅每年多了 7.35 个基点。把选择再放宽一点，允许一单也不发，放量策略反而每年少了 2.57 个基点。", "order": 0}, {"id": "C13b", "x": 192, "y": 5587, "s": 13, "l": ["复查未通过的题", "查看记录 1"], "text": "复查未通过的题 · 查看记录 1", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "变号容易被当成机会　分段逐年删除　四项稳健变号，条件题仍是草案", "order": 0}, {"id": "C13c", "x": 522, "y": 5587, "s": 13, "l": ["剥离波动解释", "前推后剩 3.19 bp"], "text": "剥离波动解释 · 前推后剩 3.19 bp", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "高波动也伴随放量　先控制再换方向　前推后剩 3.19 bp", "order": 0}, {"id": "C13d", "x": 852, "y": 5587, "s": 13, "l": ["逐笔追踪复位", "查看记录 3"], "text": "逐笔追踪复位 · 查看记录 3", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "看见价差未必能买回　加入旧股和限价　仅 15,275 对次早双侧按量复位", "order": 0}, {"id": "C13e", "x": 522, "y": 5685, "s": 13, "l": ["核对金额与费用", "查看记录 4"], "text": "核对金额与费用 · 查看记录 4", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "标价与净值方向相反　统一换算成万元　只免主动佣金仍少 98.56 万元", "order": 0}, {"id": "C13z", "x": 522, "y": 5783, "s": 13, "l": ["B2 · 判断与边界", "结论与去向"], "text": "B2 · 判断与边界 · 结论与去向", "type": "review", "role": "观察与限制", "anchor": "", "info": "已知的是，放量股相对走弱在无被动订单的配对中依然可见，扣除一组价格控制后还有小得多的平均余量。", "order": 0}, {"id": "C14a", "x": 522, "y": 5987, "s": 14, "l": ["A4", "分账与独立退出"], "text": "A4 · 分账与独立退出", "type": "spine", "role": "主线", "anchor": "", "info": "把同日同股、开仓数量和费用都相同的交易排在一起，分账后有 33,046 对从未能完整退出变成两边都退出。保留全部交易看终值，这一支依然落后近 199 万元。", "order": 0}, {"id": "C14b", "x": 192, "y": 6085, "s": 14, "l": ["零主动复核", "2,264 日一致"], "text": "零主动复核 · 2,264 日一致", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "新账可能自带差额　关闭主动单　2,264 日一致", "order": 0}, {"id": "C14c", "x": 522, "y": 6085, "s": 14, "l": ["同笔开仓的次晨", "查看记录 2"], "text": "同笔开仓的次晨 · 查看记录 2", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "旧单原来很难完全退出　独立退出，重核库存　同口径退出率升至 84.41%", "order": 0}, {"id": "C14d", "x": 852, "y": 6085, "s": 14, "l": ["把未退出交易放回", "全账少 198.80 万元"], "text": "把未退出交易放回 · 全账少 198.80 万元", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "顺利结束的单子好看　比较完整往返和全部持仓　全账少 198.80 万元", "order": 0}, {"id": "C14e", "x": 522, "y": 6183, "s": 14, "l": ["调整单笔与预算", "17 支终值均落后各自对照"], "text": "调整单笔与预算 · 17 支终值均落后各自对照", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "小单受最低佣金挤压　分别改额度和交易条件　17 支终值均落后各自对照", "order": 0}, {"id": "C14z", "x": 522, "y": 6281, "s": 14, "l": ["A4 · 判断与边界", "留下的判断"], "text": "A4 · 判断与边界 · 留下的判断", "type": "review", "role": "观察与限制", "anchor": "", "info": "同笔开仓的配对更常在次晨完整退出。按四亿元底仓和一亿元主动资金运转的主组，每年相对同额底仓加现金少 0.92 个基点，按开发期日差均值折算。", "order": 0}, {"id": "C15a", "x": 522, "y": 6485, "s": 15, "l": ["B3", "四条价格线索同场复验"], "text": "B3 · 四条价格线索同场复验", "type": "spine", "role": "主线", "anchor": "", "info": "最强的一条价格信号，是早盘低开的股票随后追上了高开的股票。把两边一起送进模拟账户，付完费用，它反而留下四条线中最大的期末缺口。", "order": 0}, {"id": "C15b", "x": 192, "y": 6583, "s": 15, "l": ["隔夜与白天分开", "隔夜价差在，低换手也未扭亏"], "text": "隔夜与白天分开 · 隔夜价差在，低换手也未扭亏", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "月内价差掩盖换手　分时与跨月持有　隔夜价差在，低换手也未扭亏", "order": 0}, {"id": "C15c", "x": 522, "y": 6583, "s": 15, "l": ["普通同行也在传递", "普通同行的毛差更大"], "text": "普通同行也在传递 · 普通同行的毛差更大", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "同一消息可能同时反映　换同行及传递方向　普通同行的毛差更大", "order": 0}, {"id": "C15d", "x": 852, "y": 6583, "s": 15, "l": ["替换流动性邻股", "整窗均价下差距收窄"], "text": "替换流动性邻股 · 整窗均价下差距收窄", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "邻居可能只反映股价联动　改变流动性同步程度　整窗均价下差距收窄", "order": 0}, {"id": "C15e", "x": 357, "y": 6681, "s": 15, "l": ["直接按九点三五分排", "整窗均价几乎打平"], "text": "直接按九点三五分排 · 整窗均价几乎打平", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "早盘记忆可能多余　删去最初一分钟条件　整窗均价几乎打平", "order": 0}, {"id": "C15f", "x": 687, "y": 6681, "s": 15, "l": ["沿隔夜成交逐项拆账", "只取消不利取整仍亏"], "text": "沿隔夜成交逐项拆账 · 只取消不利取整仍亏", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "毛差向上，账户向下　拆开取整与税费　只取消不利取整仍亏", "order": 0}, {"id": "C15z", "x": 522, "y": 6779, "s": 15, "l": ["B3 · 判断与边界", "判断与去向"], "text": "B3 · 判断与边界 · 判断与去向", "type": "review", "role": "观察与限制", "anchor": "", "info": "四个指定时间段都有可重复核对的价格差。在同一批开发期数据上，首轮的四套主账户期末均落后于零主动。", "order": 0}, {"id": "C16a", "x": 522, "y": 6983, "s": 16, "l": ["B4", "隔夜减持与扩量上限"], "text": "B4 · 隔夜减持与扩量上限", "type": "spine", "role": "主线", "anchor": "", "info": "把亏得更多的一边拿掉，五亿元账户期末落后底仓的金额从 142.53 万元缩到 36.57 万元。两道额度都松开后，账面毛利越过一千万元，期末缺口却扩大到 560.01 万元。", "order": 0}, {"id": "C16b", "x": 192, "y": 7081, "s": 16, "l": ["把赢家送到竞价", "比原单少亏 7.73 万元"], "text": "把赢家送到竞价 · 比原单少亏 7.73 万元", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "连续竞价可能已经太迟　提前提交赢家卖单　比原单少亏 7.73 万元", "order": 0}, {"id": "C16c", "x": 522, "y": 7081, "s": 16, "l": ["给反向交易配对照", "三种反向均未改善期末值"], "text": "给反向交易配对照 · 三种反向均未改善期末值", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "平仓和反向混在一起　去掉新开的反向仓　三种反向均未改善期末值", "order": 0}, {"id": "C16d", "x": 852, "y": 7081, "s": 16, "l": ["用真实成交核对扩量", "查看记录 3"], "text": "用真实成交核对扩量 · 查看记录 3", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "预算放开不等于能卖出　取消两个金额上限　只减持实际日均卖出约 496 万元", "order": 0}, {"id": "C16e", "x": 522, "y": 7179, "s": 16, "l": ["追查唯一的正差额", "查看记录 4"], "text": "追查唯一的正差额 · 查看记录 4", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "参与率减半后转正　拆年并按分加压　去掉 2015 年贡献后转负", "order": 0}, {"id": "C16z", "x": 522, "y": 7277, "s": 16, "l": ["B4 · 判断与边界", "结论与去向"], "text": "B4 · 判断与边界 · 结论与去向", "type": "review", "role": "观察与限制", "anchor": "", "info": "隔夜减持这一侧确实留下了一段正毛利。单独发单后仍付不起整套往返费用，放宽两道限制也没能扭转主版本的结果。", "order": 0}, {"id": "C17a", "x": 522, "y": 7481, "s": 17, "l": ["C1", "候选均分与十条名单"], "text": "C1 · 候选均分与十条名单", "type": "spine", "role": "主线", "anchor": "", "info": "从一千条公式里任取一条，遗传搜索提高了它排对涨跌的机会。可真正要交出去的只有十条。把评委从随机公式换成三十二个基础因子，先前的领先就很难确认了。", "order": 0}, {"id": "C17b", "x": 192, "y": 7579, "s": 17, "l": ["首代到第九代", "直接优化组二十季领先随机组"], "text": "首代到第九代 · 直接优化组二十季领先随机组", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "普通候选的改善幅度　亲本由表现决定　直接优化组二十季领先随机组", "order": 0}, {"id": "C17c", "x": 522, "y": 7579, "s": 17, "l": ["十条公式交卷", "查看记录 2"], "text": "十条公式交卷 · 查看记录 2", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "替换旧库的实际价值　换候选来源　对随机组过关，对基础库未过关", "order": 0}, {"id": "C17d", "x": 852, "y": 7579, "s": 17, "l": ["把废稿也计入预算", "点估计仍领先随机组"], "text": "把废稿也计入预算 · 点估计仍领先随机组", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "有效池掩盖了废稿成本　只看前一千次提议　点估计仍领先随机组", "order": 0}, {"id": "C17z", "x": 522, "y": 7677, "s": 17, "l": ["C1 · 判断与边界", "保留与收窄"], "text": "C1 · 判断与边界 · 保留与收窄", "type": "review", "role": "观察与限制", "anchor": "", "info": "留下的事实是，直接优化组按观察期挑出的十条，前推 AUC 为 54.37%。按分数分别取全体最前和最后 10%，次日上涨比例为 51.61% 和 43.24%。", "order": 0}, {"id": "C18a", "x": 522, "y": 7881, "s": 18, "l": ["C2", "逐个挑出十条公式"], "text": "C2 · 逐个挑出十条公式", "type": "spine", "role": "主线", "anchor": "", "info": "直接拿观察期前十名，下季还有 63.25% 的入选者留在池内前一成。每加一条就看整组表现，这个比例降到 53.63%，组合却在二十季中赢了十九季。", "order": 0}, {"id": "C18b", "x": 192, "y": 7979, "s": 18, "l": ["补全四格", "窗口和目标差均未过关"], "text": "补全四格 · 窗口和目标差均未过关", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "上一轮同时换窗口和目标　两种目标分别用两个窗口　窗口和目标差均未过关", "order": 0}, {"id": "C18c", "x": 522, "y": 7979, "s": 18, "l": ["核对三十项属性", "其余二十八项未获支持"], "text": "核对三十项属性 · 其余二十八项未获支持", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "公式履历能否追加信息　控制两种直接得分　其余二十八项未获支持", "order": 0}, {"id": "C18d", "x": 852, "y": 7979, "s": 18, "l": ["分开换人和调权", "查看记录 3"], "text": "分开换人和调权 · 查看记录 3", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "名单和权重会一同变化　聚类、逐个加入和岭回归　换人有改善，追加调权要看原名单", "order": 0}, {"id": "C18z", "x": 522, "y": 8077, "s": 18, "l": ["C2 · 判断与边界", "留下的判断"], "text": "C2 · 判断与边界 · 留下的判断", "type": "review", "role": "观察与限制", "anchor": "", "info": "观察期逐个加入，入选者在下一季的平均两两绝对秩相关从直接取前十的 0.729 降到 0.574。入选者跻身下季池内前一成的比例也从 63.25% 降至 53.63%。单项尖子减少与整体排序改善可以同时出现。", "order": 0}, {"id": "C19a", "x": 522, "y": 8281, "s": 19, "l": ["C3", "分格搜索与格内继承"], "text": "C3 · 分格搜索与格内继承", "type": "spine", "role": "主线", "anchor": "", "info": "一项筛选规则曾把第 523 号公式挡在门外。等我们把及格线调高，它却进来了。这条真实的异常让我们看清，公式库里有多少好点子，取决于用什么顺序让它们相遇。", "order": 0}, {"id": "C19b", "x": 192, "y": 8379, "s": 19, "l": ["全池与前五十", "全池确认数少于普通遗传组"], "text": "全池与前五十 · 全池确认数少于普通遗传组", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "行为分散能否增加发现　改为按格抽亲本　全池确认数少于普通遗传组", "order": 0}, {"id": "C19c", "x": 522, "y": 8379, "s": 19, "l": ["把名额扩到一百", "网格从十条到二十条有改善"], "text": "把名额扩到一百 · 网格从十条到二十条有改善", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "十条可能容不下差异　从前一百五十逐个选　网格从十条到二十条有改善", "order": 0}, {"id": "C19d", "x": 852, "y": 8379, "s": 19, "l": ["混合预算与稳定性", "没有稳定的混合增益"], "text": "混合预算与稳定性 · 没有稳定的混合增益", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "种子稳定能否推及日期　分配搜索份额并查亲本　没有稳定的混合增益", "order": 0}, {"id": "C19e", "x": 522, "y": 8477, "s": 19, "l": ["让同格后代接替", "繁殖者变了，组合改善未确认"], "text": "让同格后代接替 · 繁殖者变了，组合改善未确认", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "格内结构延续较短　限制接替或合并格子　繁殖者变了，组合改善未确认", "order": 0}, {"id": "C19z", "x": 522, "y": 8575, "s": 19, "l": ["C3 · 判断与边界", "判断的边界"], "text": "C3 · 判断与边界 · 判断的边界", "type": "review", "role": "观察与限制", "anchor": "", "info": "原网格确实让入选成员更不相似。合并相邻格子也增加了通过复核的代表数量。这两件事分别发生在不同对照上，不能合并成网格全面胜出的判断。", "order": 0}, {"id": "C20a", "x": 522, "y": 8779, "s": 20, "l": ["C4", "亲缘与追加一席"], "text": "C4 · 亲缘与追加一席", "type": "spine", "role": "主线", "anchor": "", "info": "在普通遗传规划的候选池上，定向修改挑出的新因子，单独排序比全新随机搜索高出约 0.78 个百分点。放进同一套二十因子组合再比，领先者换了。", "order": 0}, {"id": "C20b", "x": 192, "y": 8877, "s": 20, "l": ["错开亲缘记录", "三组均未过关"], "text": "错开亲缘记录 · 三组均未过关", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "相似公式也会同涨同跌　对调亲缘记录　三组均未过关", "order": 0}, {"id": "C20c", "x": 522, "y": 8877, "s": 20, "l": ["等量扰动父代", "部分单体可预测"], "text": "等量扰动父代 · 部分单体可预测", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "繁殖机会不同　每人四类各两次　部分单体可预测", "order": 0}, {"id": "C20d", "x": 852, "y": 8877, "s": 20, "l": ["锁定跟进额度", "两组损失缩小"], "text": "锁定跟进额度 · 两组损失缩小", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "修改后平均会受损　联合选父代和操作　两组损失缩小", "order": 0}, {"id": "C20e", "x": 522, "y": 8975, "s": 20, "l": ["算入八百次试探", "随机四组均值领先"], "text": "算入八百次试探 · 随机四组均值领先", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "分配前已用掉大半预算　同给九百次额度　随机四组均值领先", "order": 0}, {"id": "C20z", "x": 522, "y": 9073, "s": 20, "l": ["C4 · 判断与边界", "留下的判断"], "text": "C4 · 判断与边界 · 留下的判断", "type": "review", "role": "观察与限制", "anchor": "", "info": "能保留的证据有两条。局部稳定性对部分父代自身的下季表现有弱预测力，联合分配也能在两组中减轻平均修改损失。", "order": 0}, {"id": "C21a", "x": 522, "y": 9277, "s": 21, "l": ["C5", "残差尺度与更新位置"], "text": "C5 · 残差尺度与更新位置", "type": "spine", "role": "主线", "anchor": "", "info": "一组训练记录里有 2,179 只股票，只有 5 只没有上涨。把旧的涨跌评分公式直接用于连续预测误差，光是分母就能让这一天相对均衡日放大约 109 倍。", "order": 0}, {"id": "C21b", "x": 192, "y": 9375, "s": 21, "l": ["替换与预选", "平均改善未兑现"], "text": "替换与预选 · 平均改善未兑现", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "相似因子重复入选　替父或学习预选　平均改善未兑现", "order": 0}, {"id": "C21c", "x": 522, "y": 9375, "s": 21, "l": ["三段残差搜索", "按日尚无定论"], "text": "三段残差搜索 · 按日尚无定论", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "旧信号可能重复　改目标与起始种群　按日尚无定论", "order": 0}, {"id": "C21d", "x": 852, "y": 9375, "s": 21, "l": ["修正每日分母", "集中度大降"], "text": "修正每日分母 · 集中度大降", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "少数日期占比过高　分母改为样本数平方　集中度大降", "order": 0}, {"id": "C21e", "x": 522, "y": 9473, "s": 21, "l": ["四轮分开计价", "最后一步依赖预算"], "text": "四轮分开计价 · 最后一步依赖预算", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "早更新会改变后续名单　分开路径和末轮　最后一步依赖预算", "order": 0}, {"id": "C21z", "x": 522, "y": 9571, "s": 21, "l": ["C5 · 判断与边界", "留下的判断"], "text": "C5 · 判断与边界 · 留下的判断", "type": "review", "role": "观察与限制", "anchor": "", "info": "归一化后，原来集中在少数日期的修正量明显分散。每轮两千次评分时，最后一步更新至二阶也有组内支持。", "order": 0}, {"id": "C22a", "x": 522, "y": 9775, "s": 22, "l": ["C6", "单个冠军与二十席"], "text": "C6 · 单个冠军与二十席", "type": "spine", "role": "主线", "anchor": "", "info": "把四种搜索方法放在一起，普通遗传规划选出了下季排序最强的单个因子。若改数低相关代表，模板内随机搜索最多。按二十因子的组合成绩再排，最高的均值又回到了独立随机搜索。", "order": 0}, {"id": "C22b", "x": 192, "y": 9873, "s": 22, "l": ["原库重选", "次季未确认"], "text": "原库重选 · 次季未确认", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "回看能否延续　开放不同候选范围　次季未确认", "order": 0}, {"id": "C22c", "x": 522, "y": 9873, "s": 22, "l": ["固定名单改权", "选人更有依据"], "text": "固定名单改权 · 选人更有依据", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "选人或权重拖累　先换选法再改权　选人更有依据", "order": 0}, {"id": "C22d", "x": 852, "y": 9873, "s": 22, "l": ["匹配局部修改", "严格差值未确认"], "text": "匹配局部修改 · 严格差值未确认", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "新公式可能照搬父代　配对全新随机公式　严格差值未确认", "order": 0}, {"id": "C22e", "x": 522, "y": 9971, "s": 22, "l": ["锁定十种模板", "代表数和冠军分离"], "text": "锁定十种模板 · 代表数和冠军分离", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "结构与继承同时变化　在模板内重填或繁殖　代表数和冠军分离", "order": 0}, {"id": "C22z", "x": 522, "y": 10069, "s": 22, "l": ["C6 · 判断与边界", "留下的判断"], "text": "C6 · 判断与边界 · 留下的判断", "type": "review", "role": "观察与限制", "anchor": "", "info": "普通遗传规划在同预算下找单个强公式有可重复观察的优势。要求它再提供一条与亲本和旧成员都很不同的信号，证据就薄了。", "order": 0}, {"id": "C23a", "x": 522, "y": 10273, "s": 23, "l": ["C7", "入围与夺冠的标准"], "text": "C7 · 入围与夺冠的标准", "type": "spine", "role": "主线", "anchor": "", "info": "2016 年第一季度的一次选因子记录里，871 条合格公式中有一条几乎排在末尾。恰好是这条公式，在观察期给原组合补上了最多的正确排序。沿用它走到下一季，优势还在。", "order": 0}, {"id": "C23b", "x": 357, "y": 10371, "s": 23, "l": ["追加候选的预筛", "四组全池追加均值较高"], "text": "追加候选的预筛 · 四组全池追加均值较高", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "单体名次会漏掉互补者　全部、前 150 或随机 150　四组全池追加均值较高", "order": 0}, {"id": "C23c", "x": 687, "y": 10371, "s": 23, "l": ["冠军的两把尺子", "查看记录 2"], "text": "冠军的两把尺子 · 查看记录 2", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "涨跌标签抹去同类内部次序　按 AUC 或 RankIC 选第一　三库下季 AUC 降，RankIC 升", "order": 0}, {"id": "C23z", "x": 522, "y": 10469, "s": 23, "l": ["C7 · 判断与边界", "留下的判断"], "text": "C7 · 判断与边界 · 留下的判断", "type": "review", "role": "观察与限制", "anchor": "", "info": "四种起始组合里，从全部合格新提案中选取的追加方案，前推平均增量都高于从单体前 150 名中挑选。换成只挑一个冠军时，三种库又都出现了涨跌排序下降、连续收益排序上升的分歧。", "order": 0}, {"id": "C24a", "x": 522, "y": 10673, "s": 24, "l": ["D1", "固定预测进入总账"], "text": "D1 · 固定预测进入总账", "type": "spine", "role": "主线", "anchor": "", "info": "同一组二十个因子，换成按股票两端的价差来排，随机搜索领先。让两套名单各自持仓五年，普通遗传规划反而多留下了 423 万元。两张成绩单之间，隔着库存和每天重下的订单。", "order": 0}, {"id": "C24b", "x": 192, "y": 10771, "s": 24, "l": ["共同失手", "遗传组共同失手更频繁"], "text": "共同失手 · 遗传组共同失手更频繁", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "二十项可能一起出错　逐日拆到成员　遗传组共同失手更频繁", "order": 0}, {"id": "C24c", "x": 522, "y": 10771, "s": 24, "l": ["只看换掉的股票", "增持侧损失较大"], "text": "只看换掉的股票 · 增持侧损失较大", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "头尾差混合了两份名单　分出共有权重　增持侧损失较大", "order": 0}, {"id": "C24d", "x": 852, "y": 10771, "s": 24, "l": ["同底仓入场", "入场费压低两侧"], "text": "同底仓入场 · 入场费压低两侧", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "库存限制入场金额　只做入场后盯市　入场费压低两侧", "order": 0}, {"id": "C24e", "x": 522, "y": 10869, "s": 24, "l": ["各自滚动五年", "三项均未获支持"], "text": "各自滚动五年 · 三项均未获支持", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "费用与库存一起变化　逐日继承现金持仓　三项均未获支持", "order": 0}, {"id": "C24z", "x": 522, "y": 10967, "s": 24, "l": ["D1 · 判断与边界", "留下的判断"], "text": "D1 · 判断与边界 · 留下的判断", "type": "review", "role": "观察与限制", "anchor": "", "info": "能确认的变化是，五年里普通遗传规划相对随机搜索多留下 422.93 万元，其中少付的增量费用约为 269.20 万元。", "order": 0}, {"id": "C25a", "x": 522, "y": 11171, "s": 25, "l": ["D2", "八路并行比较"], "text": "D2 · 八路并行比较", "type": "spine", "role": "主线", "anchor": "", "info": "只换挑选公式的标准，每天的头尾毛差多了 9.53 个基点。把同一组输入交给提升树，毛差超过了两组原有组合。代价和可行性，要留给另一张账来核对。", "order": 0}, {"id": "C25b", "x": 192, "y": 11269, "s": 25, "l": ["A 与 E 的筛选目标", "毛差扩大，分侧受名额影响"], "text": "A 与 E 的筛选目标 · 毛差扩大，分侧受名额影响", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "排序和交易目标不一致　按时段和两端选人　毛差扩大，分侧受名额影响", "order": 0}, {"id": "C25c", "x": 522, "y": 11269, "s": 25, "l": ["B 的组合搜索", "双换落后于逐项加入"], "text": "B 的组合搜索 · 双换落后于逐项加入", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "前二十名可能重复　同预算换人或繁衍　双换落后于逐项加入", "order": 0}, {"id": "C25d", "x": 852, "y": 11269, "s": 25, "l": ["C 与 D 的直接拟合", "提升树毛差领先"], "text": "C 与 D 的直接拟合 · 提升树毛差领先", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "表达式筛选可能损失信息　直接预测并做删组　提升树毛差领先", "order": 0}, {"id": "C25e", "x": 192, "y": 11367, "s": 25, "l": ["F 的五日名单", "查看记录 4"], "text": "F 的五日名单 · 查看记录 4", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "次日以后信号可能消失　固定起点权重五天　此后四天又多 62.95 基点", "order": 0}, {"id": "C25f", "x": 522, "y": 11367, "s": 25, "l": ["G 与 H 的代价", "目标换手下降，毛差也降"], "text": "G 与 H 的代价 · 目标换手下降，毛差也降", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "价差更大也可能交易更多　旧账核对与多目标筛选　目标换手下降，毛差也降", "order": 0}, {"id": "C25g", "x": 852, "y": 11367, "s": 25, "l": ["文献扩散的旁证", "题名频率无法识别实盘采用"], "text": "文献扩散的旁证 · 题名频率无法识别实盘采用", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "文献和采用时间易混淆　另查公开研究　题名频率无法识别实盘采用", "order": 0}, {"id": "C25z", "x": 522, "y": 11465, "s": 25, "l": ["D2 · 判断与边界", "层末取舍"], "text": "D2 · 判断与边界 · 层末取舍", "type": "review", "role": "观察与限制", "anchor": "", "info": "直接拟合的梯度提升树对两组既有组合都有较大的毛差优势。旧分数固定不动，第一天之后还可以继续观察到价差。", "order": 0}, {"id": "C26a", "x": 522, "y": 11669, "s": 26, "l": ["D3", "提升树进入账户"], "text": "D3 · 提升树进入账户", "type": "spine", "role": "主线", "anchor": "", "info": "一亿元主动预算，开头能看见约六十万元的头尾价差。等到查过库存、成交和入场费，下一尾盘盯市只剩两万多元。要判断这笔钱值不值得赚，还得让第二天继承第一天的仓位。", "order": 0}, {"id": "C26b", "x": 192, "y": 11767, "s": 26, "l": ["同起点的九步", "入场后余 2.36 基点"], "text": "同起点的九步 · 入场后余 2.36 基点", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "名义价差没有足额库存　逐步加入执行约束　入场后余 2.36 基点", "order": 0}, {"id": "C26c", "x": 522, "y": 11767, "s": 26, "l": ["连续五年的总账", "风险仍高于所有主动对照"], "text": "连续五年的总账 · 风险仍高于所有主动对照", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "入场对照缺少回补　让库存逐日延续　风险仍高于所有主动对照", "order": 0}, {"id": "C26d", "x": 852, "y": 11767, "s": 26, "l": ["固定名单的第五天", "后段增量并非树模型独有"], "text": "固定名单的第五天 · 后段增量并非树模型独有", "type": "basebox", "role": "方法与对照", "anchor": "", "info": "首日后价差可能缩小　跟踪同一批股票　后段增量并非树模型独有", "order": 0}, {"id": "C26z", "x": 522, "y": 11865, "s": 26, "l": ["D3 · 判断与边界", "留下的判断"], "text": "D3 · 判断与边界 · 留下的判断", "type": "review", "role": "观察与限制", "anchor": "", "info": "在开发期，提升树领先四个主动对照。减持侧贡献了主要净额，允许下单的库存和历史成交量也限制了这一侧的规模。", "order": 0}, {"id": "C27a", "x": 522, "y": 12069, "s": 27, "l": ["E1", "卖单的两个对手"], "text": "E1 · 卖单的两个对手", "type": "spine", "role": "主线", "anchor": "c1", "info": "把减持名单换掉，五年里每年都能看出原名单的优势。把同一笔卖单整个撤掉，原名单的领先幅度就小了约三分之二。", "order": 0}, {"id": "C27b", "x": 192, "y": 12167, "s": 27, "l": ["换掉低分名单", "三组均领先，持仓有差"], "text": "换掉低分名单 · 三组均领先，持仓有差", "type": "basebox", "role": "方法与对照", "anchor": "r1", "info": "策略一起改难归因　减持股票　三组均领先，持仓有差", "order": 1}, {"id": "C27c", "x": 522, "y": 12167, "s": 27, "l": ["替换资金去向", "六项均未确认"], "text": "替换资金去向 · 六项均未确认", "type": "basebox", "role": "方法与对照", "anchor": "r2", "info": "多头可能抵消防守收益　现金或成分股　六项均未确认", "order": 2}, {"id": "C27d", "x": 852, "y": 12167, "s": 27, "l": ["从零主动底仓再出发", "换股领先，独立增值未决"], "text": "从零主动底仓再出发 · 换股领先，独立增值未决", "type": "basebox", "role": "方法与对照", "anchor": "r3", "info": "昨日库存不同　换股或不卖　换股领先，独立增值未决", "order": 3}, {"id": "C27e", "x": 522, "y": 12265, "s": 27, "l": ["买入补偿风险", "跟踪风险降低，额外收益待证"], "text": "买入补偿风险 · 跟踪风险降低，额外收益待证", "type": "basebox", "role": "方法与对照", "anchor": "r4", "info": "分数和风险混在一起　多头组合目标　跟踪风险降低，额外收益待证", "order": 4}, {"id": "C27z", "x": 522, "y": 12363, "s": 27, "l": ["E1 · 判断与边界", "判断"], "text": "E1 · 判断与边界 · 判断", "type": "review", "role": "观察与限制", "anchor": "c6", "info": "已知的是，在这五年里，三种资金去向都保留了低分减持相对配对减持的优势。固定起点以后，换股的方向依然一致。", "order": 5}], "stages": [[0, 0, "可卖数量", ""], [4, 498, "从现金建仓", ""], [9, 898, "五个月末", ""], [12, 1298, "逐月遮盖", ""], [16, 1698, "外部核对", ""], [22, 2196, "补入五期权重", "保留旧账和估计对照"], [26, 2596, "资金与库存", "两组建仓起点与 21 档本金"], [30, 3094, "单日减持", "合并收费、压力日期与结论"], [34, 3494, "提出与筛选", "三种来源，21 个专题，统一校正"], [40, 4188, "八项比较", "分开相对价格、交易情景与委托规则"], [48, 4588, "后续研究", "五条价格线索与三项执行问题"], [51, 4890, "A3　旧仓与跨日权益", "2026.12.25　·　研究手札"], [57, 5388, "B2　放量后的隔夜回落", "2026.12.26　·　研究手札"], [63, 5886, "A4　分账与独立退出", "2026.12.26　·　研究手札"], [69, 6384, "B3　四条价格线索同场复验", "2026.12.26　·　研究手札"], [76, 6882, "B4　隔夜减持与扩量上限", "2026.12.26　·　研究手札"], [82, 7380, "C1　候选均分与十条名单", "2026.12.26　·　研究手札"], [87, 7780, "C2　逐个挑出十条公式", "2026.12.26　·　研究手札"], [92, 8180, "C3　分格搜索与格内继承", "2026.12.26　·　研究手札"], [98, 8678, "C4　亲缘与追加一席", "2026.12.27　·　研究手札"], [104, 9176, "C5　残差尺度与更新位置", "2026.12.27　·　研究手札"], [110, 9674, "C6　单个冠军与二十席", "2026.12.28　·　研究手札"], [116, 10172, "C7　入围与夺冠的标准", "2026.12.28　·　研究手札"], [120, 10572, "D1　固定预测进入总账", "2026.12.28　·　研究手札"], [126, 11070, "D2　八路并行比较", "2026.12.28　·　研究手札"], [134, 11568, "D3　提升树进入账户", "2026.12.28　·　研究手札"], [139, 11968, "E1　卖单的两个对手", "2026.12.28　·　研究手札"]], "paths": [["C1a", "C1b", "M522 133C522 149 522 149 522 165", false], ["C1b", "C1c", "M522 231C522 247 522 247 522 263", false], ["C1c", "C1d", "M522 329C522 345 522 345 522 361", false], ["C1b", "C2a", "M522 231V242H14V554H357V565", true], ["C1c", "C2b", "M522 329V340H1030V554H687V565", true], ["C2a", "C2c", "M357 631C357 647 522 647 522 663", false], ["C2b", "C2c", "M687 631C687 647 522 647 522 663", false], ["C2c", "C2d", "M522 729C522 745 357 745 357 761", false], ["C2c", "C2e", "M522 729C522 745 687 745 687 761", false], ["C2a", "C3a", "M357 631V642H14V954H522V965", true], ["C2d", "C3a", "M357 827V838H14V954H522V965", false], ["C3a", "C3b", "M522 1031C522 1047 522 1047 522 1063", false], ["C3b", "C3c", "M522 1129C522 1145 522 1145 522 1161", false], ["C3b", "C4a", "M522 1129V1140H14V1354H522V1365", true], ["C4a", "C4b", "M522 1431C522 1447 522 1447 522 1463", false], ["C4b", "C4c", "M522 1529C522 1545 357 1545 357 1561", false], ["C4b", "C4d", "M522 1529C522 1545 687 1545 687 1561", false], ["C4c", "C5a", "M357 1627V1638H14V1754H357V1765", true], ["C4a", "C5b", "M522 1431V1442H1030V1754H687V1765", true], ["C5a", "C5c", "M357 1831C357 1847 522 1847 522 1863", false], ["C5b", "C5c", "M687 1831C687 1847 522 1847 522 1863", false], ["C5c", "C5d", "M522 1929C522 1945 357 1945 357 1961", false], ["C5c", "C5e", "M522 1929C522 1945 687 1945 687 1961", false], ["C5d", "C5f", "M357 2027C357 2043 522 2043 522 2059", false], ["C5e", "C5f", "M687 2027C687 2043 522 2043 522 2059", false], ["C5f", "C6a", "M522 2125V2136H14V2252H357V2263", false], ["C2c", "C6b", "M522 729V740H1030V2252H687V2263", true], ["C6a", "C6c", "M357 2329C357 2345 522 2345 522 2361", false], ["C6b", "C6c", "M687 2329C687 2345 522 2345 522 2361", false], ["C6c", "C6d", "M522 2427C522 2443 522 2443 522 2459", false], ["C1b", "C7a", "M522 231V242H14V2652H522V2663", true], ["C6c", "C7b", "M522 2427V2438H14V2750H522V2761", false], ["C7a", "C7b", "M522 2729C522 2745 522 2745 522 2761", false], ["C7b", "C7c", "M522 2827C522 2843 522 2843 522 2859", false], ["C7c", "C7d", "M522 2925C522 2941 522 2941 522 2957", false], ["C7d", "C8a", "M522 3023V3034H14V3150H522V3161", false], ["C8a", "C8b", "M522 3227C522 3243 357 3243 357 3259", false], ["C7b", "C8c", "M522 2827V2838H1030V3248H687V3259", true], ["C8b", "C8d", "M357 3325C357 3341 522 3341 522 3357", false], ["C8c", "C8d", "M687 3325C687 3341 522 3341 522 3357", false], ["C6d", "C8d", "M522 2525V2536H14V3346H522V3357", true], ["C8d", "C9a", "M522 3423V3434H14V3550H522V3561", false], ["C9a", "C9b", "M522 3627C522 3643 522 3643 522 3659", false], ["C9b", "C9c", "M522 3725C522 3741 522 3741 522 3757", false], ["C9c", "C9d", "M522 3823C522 3839 522 3839 522 3855", false], ["C9d", "C9e", "M522 3921C522 3937 522 3937 522 3953", false], ["C9e", "C9f", "M522 4019C522 4035 522 4035 522 4051", false], ["C9f", "C10a", "M522 4117V4128H14V4244H192V4255", false], ["C9f", "C10b", "M522 4117V4128H14V4244H522V4255", false], ["C9f", "C10c", "M522 4117V4128H1030V4244H852V4255", false], ["C9f", "C10d", "M522 4117V4128H14V4342H192V4353", false], ["C9f", "C10e", "M522 4117V4128H14V4342H522V4353", false], ["C9f", "C10f", "M522 4117V4128H1030V4342H852V4353", false], ["C9f", "C10g", "M522 4117V4128H14V4440H357V4451", false], ["C9f", "C10h", "M522 4117V4128H1030V4440H687V4451", false], ["C10a", "C11a", "M192 4321V4332H14V4644H357V4655", false], ["C10b", "C11a", "M522 4321V4332H14V4644H357V4655", false], ["C10c", "C11a", "M852 4321V4332H1030V4644H357V4655", false], ["C10d", "C11a", "M192 4419V4430H14V4644H357V4655", false], ["C10e", "C11a", "M522 4419V4430H14V4644H357V4655", false], ["C10d", "C11b", "M192 4419V4430H14V4644H687V4655", true], ["C10e", "C11b", "M522 4419V4430H1030V4644H687V4655", true], ["C10f", "C11b", "M852 4419V4430H1030V4644H687V4655", false], ["C10g", "C11b", "M357 4517V4528H14V4644H687V4655", false], ["C10h", "C11b", "M687 4517V4528H1030V4644H687V4655", false], ["C11a", "C11c", "M357 4721C357 4737 522 4737 522 4753", false], ["C11b", "C11c", "M687 4721V4732H1030V4742H522V4753", true], ["C8d", "C12a", "M522 3423V3434H14V4946H522V4957", false], ["C12a", "C12b", "M522 5023C522 5039 192 5039 192 5055", false], ["C12a", "C12c", "M522 5023C522 5039 522 5039 522 5055", false], ["C12a", "C12d", "M522 5023C522 5039 852 5039 852 5055", false], ["C12a", "C12e", "M522 5023V5034H14V5142H522V5153", false], ["C12b", "C12z", "M192 5121V5132H14V5240H522V5251", false], ["C12c", "C12z", "M522 5121V5132H14V5240H522V5251", false], ["C12d", "C12z", "M852 5121V5132H1030V5240H522V5251", false], ["C12e", "C12z", "M522 5219C522 5235 522 5235 522 5251", false], ["C11c", "C13a", "M522 4819V4830H14V5444H522V5455", false], ["C13a", "C13b", "M522 5521C522 5537 192 5537 192 5553", false], ["C13a", "C13c", "M522 5521C522 5537 522 5537 522 5553", false], ["C13a", "C13d", "M522 5521C522 5537 852 5537 852 5553", false], ["C13a", "C13e", "M522 5521V5532H14V5640H522V5651", false], ["C13b", "C13z", "M192 5619V5630H14V5738H522V5749", false], ["C13c", "C13z", "M522 5619V5630H14V5738H522V5749", false], ["C13d", "C13z", "M852 5619V5630H1030V5738H522V5749", false], ["C13e", "C13z", "M522 5717C522 5733 522 5733 522 5749", false], ["C12z", "C14a", "M522 5317V5328H14V5942H522V5953", true], ["C13z", "C14a", "M522 5815V5826H14V5942H522V5953", false], ["C14a", "C14b", "M522 6019C522 6035 192 6035 192 6051", false], ["C14a", "C14c", "M522 6019C522 6035 522 6035 522 6051", false], ["C14a", "C14d", "M522 6019C522 6035 852 6035 852 6051", false], ["C14a", "C14e", "M522 6019V6030H14V6138H522V6149", false], ["C14b", "C14z", "M192 6117V6128H14V6236H522V6247", false], ["C14c", "C14z", "M522 6117V6128H14V6236H522V6247", false], ["C14d", "C14z", "M852 6117V6128H1030V6236H522V6247", false], ["C14e", "C14z", "M522 6215C522 6231 522 6231 522 6247", false], ["C11a", "C15a", "M357 4721V4732H14V6440H522V6451", true], ["C14z", "C15a", "M522 6313V6324H14V6440H522V6451", false], ["C15a", "C15b", "M522 6517C522 6533 192 6533 192 6549", false], ["C15a", "C15c", "M522 6517C522 6533 522 6533 522 6549", false], ["C15a", "C15d", "M522 6517C522 6533 852 6533 852 6549", false], ["C15a", "C15e", "M522 6517V6528H14V6636H357V6647", false], ["C15a", "C15f", "M522 6517V6528H1030V6636H687V6647", false], ["C15b", "C15z", "M192 6615V6626H14V6734H522V6745", false], ["C15c", "C15z", "M522 6615V6626H14V6734H522V6745", false], ["C15d", "C15z", "M852 6615V6626H1030V6734H522V6745", false], ["C15e", "C15z", "M357 6713C357 6729 522 6729 522 6745", false], ["C15f", "C15z", "M687 6713C687 6729 522 6729 522 6745", false], ["C15z", "C16a", "M522 6811V6822H14V6938H522V6949", false], ["C16a", "C16b", "M522 7015C522 7031 192 7031 192 7047", false], ["C16a", "C16c", "M522 7015C522 7031 522 7031 522 7047", false], ["C16a", "C16d", "M522 7015C522 7031 852 7031 852 7047", false], ["C16a", "C16e", "M522 7015V7026H14V7134H522V7145", false], ["C16b", "C16z", "M192 7113V7124H14V7232H522V7243", false], ["C16c", "C16z", "M522 7113V7124H14V7232H522V7243", false], ["C16d", "C16z", "M852 7113V7124H1030V7232H522V7243", false], ["C16e", "C16z", "M522 7211C522 7227 522 7227 522 7243", false], ["C11a", "C17a", "M357 4721V4732H14V7436H522V7447", true], ["C17a", "C17b", "M522 7513C522 7529 192 7529 192 7545", false], ["C17a", "C17c", "M522 7513C522 7529 522 7529 522 7545", false], ["C17a", "C17d", "M522 7513C522 7529 852 7529 852 7545", false], ["C17b", "C17z", "M192 7611C192 7627 522 7627 522 7643", false], ["C17c", "C17z", "M522 7611C522 7627 522 7627 522 7643", false], ["C17d", "C17z", "M852 7611C852 7627 522 7627 522 7643", false], ["C17z", "C18a", "M522 7709V7720H14V7836H522V7847", false], ["C18a", "C18b", "M522 7913C522 7929 192 7929 192 7945", false], ["C18a", "C18c", "M522 7913C522 7929 522 7929 522 7945", false], ["C18a", "C18d", "M522 7913C522 7929 852 7929 852 7945", false], ["C18b", "C18z", "M192 8011C192 8027 522 8027 522 8043", false], ["C18c", "C18z", "M522 8011C522 8027 522 8027 522 8043", false], ["C18d", "C18z", "M852 8011C852 8027 522 8027 522 8043", false], ["C18z", "C19a", "M522 8109V8120H14V8236H522V8247", false], ["C17z", "C19a", "M522 7709V7720H14V8236H522V8247", true], ["C19a", "C19b", "M522 8313C522 8329 192 8329 192 8345", false], ["C19a", "C19c", "M522 8313C522 8329 522 8329 522 8345", false], ["C19a", "C19d", "M522 8313C522 8329 852 8329 852 8345", false], ["C19a", "C19e", "M522 8313V8324H14V8432H522V8443", false], ["C19b", "C19z", "M192 8411V8422H14V8530H522V8541", false], ["C19c", "C19z", "M522 8411V8422H14V8530H522V8541", false], ["C19d", "C19z", "M852 8411V8422H1030V8530H522V8541", false], ["C19e", "C19z", "M522 8509C522 8525 522 8525 522 8541", false], ["C19z", "C20a", "M522 8607V8618H14V8734H522V8745", false], ["C20a", "C20b", "M522 8811C522 8827 192 8827 192 8843", false], ["C20a", "C20c", "M522 8811C522 8827 522 8827 522 8843", false], ["C20a", "C20d", "M522 8811C522 8827 852 8827 852 8843", false], ["C20a", "C20e", "M522 8811V8822H14V8930H522V8941", false], ["C20b", "C20z", "M192 8909V8920H14V9028H522V9039", false], ["C20c", "C20z", "M522 8909V8920H14V9028H522V9039", false], ["C20d", "C20z", "M852 8909V8920H1030V9028H522V9039", false], ["C20e", "C20z", "M522 9007C522 9023 522 9023 522 9039", false], ["C20z", "C21a", "M522 9105V9116H14V9232H522V9243", false], ["C19z", "C21a", "M522 8607V8618H14V9232H522V9243", true], ["C21a", "C21b", "M522 9309C522 9325 192 9325 192 9341", false], ["C21a", "C21c", "M522 9309C522 9325 522 9325 522 9341", false], ["C21a", "C21d", "M522 9309C522 9325 852 9325 852 9341", false], ["C21a", "C21e", "M522 9309V9320H14V9428H522V9439", false], ["C21b", "C21z", "M192 9407V9418H14V9526H522V9537", false], ["C21c", "C21z", "M522 9407V9418H14V9526H522V9537", false], ["C21d", "C21z", "M852 9407V9418H1030V9526H522V9537", false], ["C21e", "C21z", "M522 9505C522 9521 522 9521 522 9537", false], ["C21z", "C22a", "M522 9603V9614H14V9730H522V9741", false], ["C22a", "C22b", "M522 9807C522 9823 192 9823 192 9839", false], ["C22a", "C22c", "M522 9807C522 9823 522 9823 522 9839", false], ["C22a", "C22d", "M522 9807C522 9823 852 9823 852 9839", false], ["C22a", "C22e", "M522 9807V9818H14V9926H522V9937", false], ["C22b", "C22z", "M192 9905V9916H14V10024H522V10035", false], ["C22c", "C22z", "M522 9905V9916H14V10024H522V10035", false], ["C22d", "C22z", "M852 9905V9916H1030V10024H522V10035", false], ["C22e", "C22z", "M522 10003C522 10019 522 10019 522 10035", false], ["C22z", "C23a", "M522 10101V10112H14V10228H522V10239", false], ["C19z", "C23a", "M522 8607V8618H14V10228H522V10239", true], ["C20z", "C23a", "M522 9105V9116H14V10228H522V10239", true], ["C23a", "C23b", "M522 10305C522 10321 357 10321 357 10337", false], ["C23a", "C23c", "M522 10305C522 10321 687 10321 687 10337", false], ["C23b", "C23z", "M357 10403C357 10419 522 10419 522 10435", false], ["C23c", "C23z", "M687 10403C687 10419 522 10419 522 10435", false], ["C23z", "C24a", "M522 10501V10512H14V10628H522V10639", false], ["C14z", "C24a", "M522 6313V6324H14V10628H522V10639", true], ["C22z", "C24a", "M522 10101V10112H14V10628H522V10639", true], ["C24a", "C24b", "M522 10705C522 10721 192 10721 192 10737", false], ["C24a", "C24c", "M522 10705C522 10721 522 10721 522 10737", false], ["C24a", "C24d", "M522 10705C522 10721 852 10721 852 10737", false], ["C24a", "C24e", "M522 10705V10716H14V10824H522V10835", false], ["C24b", "C24z", "M192 10803V10814H14V10922H522V10933", false], ["C24c", "C24z", "M522 10803V10814H14V10922H522V10933", false], ["C24d", "C24z", "M852 10803V10814H1030V10922H522V10933", false], ["C24e", "C24z", "M522 10901C522 10917 522 10917 522 10933", false], ["C23z", "C25a", "M522 10501V10512H14V11126H522V11137", true], ["C24z", "C25a", "M522 10999V11010H14V11126H522V11137", false], ["C25a", "C25b", "M522 11203C522 11219 192 11219 192 11235", false], ["C25a", "C25c", "M522 11203C522 11219 522 11219 522 11235", false], ["C25a", "C25d", "M522 11203C522 11219 852 11219 852 11235", false], ["C25a", "C25e", "M522 11203V11214H14V11322H192V11333", false], ["C25a", "C25f", "M522 11203V11214H14V11322H522V11333", false], ["C25a", "C25g", "M522 11203V11214H1030V11322H852V11333", false], ["C25b", "C25z", "M192 11301V11312H14V11420H522V11431", false], ["C25c", "C25z", "M522 11301V11312H14V11420H522V11431", false], ["C25d", "C25z", "M852 11301V11312H1030V11420H522V11431", false], ["C25e", "C25z", "M192 11399C192 11415 522 11415 522 11431", false], ["C25f", "C25z", "M522 11399C522 11415 522 11415 522 11431", false], ["C25g", "C25z", "M852 11399C852 11415 522 11415 522 11431", false], ["C25z", "C26a", "M522 11497V11508H14V11624H522V11635", false], ["C26a", "C26b", "M522 11701C522 11717 192 11717 192 11733", false], ["C26a", "C26c", "M522 11701C522 11717 522 11717 522 11733", false], ["C26a", "C26d", "M522 11701C522 11717 852 11717 852 11733", false], ["C26b", "C26z", "M192 11799C192 11815 522 11815 522 11831", false], ["C26c", "C26z", "M522 11799C522 11815 522 11815 522 11831", false], ["C26d", "C26z", "M852 11799C852 11815 522 11815 522 11831", false], ["C26z", "C27a", "M522 11897V11908H14V12024H522V12035", false], ["C27a", "C27b", "M522 12101C522 12117 192 12117 192 12133", false], ["C27a", "C27c", "M522 12101C522 12117 522 12117 522 12133", false], ["C27a", "C27d", "M522 12101C522 12117 852 12117 852 12133", false], ["C27a", "C27e", "M522 12101V12112H14V12220H522V12231", false], ["C27b", "C27z", "M192 12199V12210H14V12318H522V12329", false], ["C27c", "C27z", "M522 12199V12210H14V12318H522V12329", false], ["C27d", "C27z", "M852 12199V12210H1030V12318H522V12329", false], ["C27e", "C27z", "M522 12297C522 12313 522 12313 522 12329", false]]}</script><script>(()=>{const $=id=>document.getElementById(id),many=sel=>Array.from(document.querySelectorAll(sel)),panel=$('panel')
+function tab(key){
+ for(let name of ['toc','charts','terms']){$(name).hidden=key!==name;$('btn-'+name).setAttribute('aria-selected',String(key===name))}
+ panel.scrollTop=0
+}
+for (const button of many('[data-tab]'))button.addEventListener('click',()=>{tab(button.dataset.tab);if(!panel.open)panel.showModal();panel.scrollTop=0})
+$('exit').addEventListener('click',()=>panel.close())
+panel.addEventListener('click',e=>{if(e.target.closest('a'))panel.close();if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}})
+function anchored(){const el=$(location.hash.slice(1));if(el?.closest("details")){el.closest("details").open=true;requestAnimationFrame(()=>el.scrollIntoView())}}
+addEventListener('hashchange',anchored);anchored()
+const size=$('size');let large=false;size.onclick=()=>{large=!large;document.documentElement.style.setProperty('--size',large?'18px':'16px');size.setAttribute('aria-pressed',String(large));size.title=large?'恢复字号':'放大字号';size.setAttribute('aria-label',size.title);size.querySelector('span').innerHTML=large?'A<i>−</i>':'A<i>＋</i>';update()}
+function markScroll(){for(let scroller of many('.sc')){const cap=scroller.previousElementSibling,wide=scroller.scrollWidth>scroller.clientWidth+3;scroller.toggleAttribute('data-can-scroll',wide);if(!scroller.closest('details')&&cap?.classList.contains('cap'))cap.toggleAttribute('data-scroll',wide)}}
+if('ResizeObserver' in window){let observer=new ResizeObserver(markScroll);observer.observe($('article'))}
+markScroll();addEventListener('load',markScroll);addEventListener('resize',markScroll);const nav=many('.rail a'),groups=nav.map(l=>$(l.hash.slice(1)));let queue=false,last=-1;
+function update(){queue=false;let n=0,h=Math.max(1,document.documentElement.scrollHeight-innerHeight),f=Math.min(1,Math.max(0,scrollY/h));$('bar').style.transform='scaleX('+f+')'
+groups.forEach((g,i)=>{if(g.getBoundingClientRect().top<=Math.min(210,innerHeight*.26))n=i});if(f>.998)n=groups.length-1;if(n!==last){nav.forEach((l,i)=>i===n?l.setAttribute('aria-current','location'):l.removeAttribute('aria-current'));last=n}}
+function req(){if(!queue){queue=true;requestAnimationFrame(update)}}
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);document.addEventListener('toggle',req,true);addEventListener('load',req);update()})();
+;(()=>{const $=id=>document.getElementById(id);if(!$('space'))return;
+const {nodes,paths,stages,width,height,code,focus}=JSON.parse($('gene').textContent),box=$('space'),world=$('world'),grow=$('grow'),P=$('play'),pick=$('stages'),end=nodes.length,D=new Map(nodes.map((n,i)=>[n.id,i])),levels=[...new Set(nodes.map(n=>n.y))],last=levels.length,ns="http://www.w3.org/2000/svg"
+let x=0,y=0,k=1,frame=last,active=focus,clock=null,free=false,points=new Map(),pressed,skip=false
+function make(tag,attrs,p,txt){let el=document.createElementNS(ns,tag);for(let a in attrs)el.setAttribute(a,attrs[a]);p.append(el);if(txt)el.textContent=txt;return el}
+const edges=paths.map(([a,b,d,cross])=>make("path",{d,"class":"wire"+(cross?' cross':'')+(nodes[D.get(b)].anchor?' now':''),"marker-end":"url(#tip)"},world))
+const headings=stages.map(([i,z,name,note],j)=>{let g=make('g',{},world);make('text',{x:522,y:z+23,'text-anchor':'middle',class:'tagstage'},g,String(j+1).padStart(2,'0')+'   /   '+name);make('text',{x:522,y:z+48,'text-anchor':'middle',class:'gsub'},g,note);return g})
+let list=nodes.map((n,i)=>{let g=make('g',{transform:'translate('+n.x+' '+n.y+')',class:'n '+n.type+(n.anchor?' current':''),tabindex:0,'data-id':n.id,role:'button','aria-label':n.l.join('，')},world);make('title',{},g,n.text);make('rect',{x:-150,y:-31,width:300,height:62,rx:8},g)
+n.l.forEach((s,j)=>{let el=make('text',{x:n.anchor?-14:0,y:n.l.length===1?6:(j?18:-5),'text-anchor':'middle',class:j?'sub':'key'},g,s);const limit=n.anchor?209:280;if(el.getComputedTextLength()>limit){el.setAttribute('textLength',String(limit));el.setAttribute('lengthAdjust','spacingAndGlyphs')}})
+if(n.anchor){g.style.setProperty('--delay',Math.min(.6,n.order*.18)+'s');make('rect',{x:113,y:-21,width:56,height:42,rx:6,class:'tag'},g);make('text',{x:141,y:6,class:'tagtext','text-anchor':'middle'},g,code)}
+g.addEventListener('click',()=>{if(skip)return;stop();select(i);free=false;render()});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stop();select(i);render()}});g.addEventListener('focus',()=>{if(!points.size&&g.matches(':focus-visible')){stop();center(n);render()}})
+return g})
+function select(i){let n=nodes[i];active=n.id;$('nTitle').textContent=(n.anchor?code+' 本篇 · '+n.role+' · ':n.role+' · ')+n.l[0];$('nText').textContent=n.info;$('inside').hidden=!n.anchor;if(n.anchor)$('inside').href='#'+n.anchor}
+const W=()=>box.clientWidth,H=()=>box.clientHeight
+function center(n,ratio=.53){x=W()/2-k*n.x;y=H()*ratio-k*n.y}
+function stageat(){let yy=(H()/2-y)/k;return Math.max(1,stages.filter(([i,z])=>z<yy).length)}
+function render(){let mx=(W()-width*k)/2;x=mx>0?mx:Math.min(30,Math.max(2*mx-30,x));y=Math.min(H()*.32,Math.max(H()-k*(levels[frame-1]+54),y));world.setAttribute('transform','translate('+x+' '+y+') scale('+k+')')
+let upto=nodes.findLastIndex(n=>n.y<=levels[frame-1]);grow.value=frame;$('step').textContent=(upto+1)+' / '+end;pick.value=free?stageat():nodes[D.get(active)].s;$('reset').textContent=Math.round(100*k)+'%'
+list.forEach((el,i)=>{el.style.display=i<=upto?'':'none';el.classList.toggle('chosen',nodes[i].id===active)})
+edges.forEach((el,i)=>el.style.display=D.get(paths[i][1])<=upto?'':'none');headings.forEach((el,j)=>el.style.display=stages[j][0]<=upto?'':'none')
+}
+function stop(){clearInterval(clock);clock=null;P.textContent=frame===last?'▶ 从头播放':'▶ 继续播放'}
+function here(){frame=last;stop();free=false;k=Math.min(1.12,Math.max(.82,W()/878,W()<570?Math.min(W()/350,H()/400):0),H()/395);if(W()>=650)k=Math.min(k,W()/1044);center(nodes[D.get(focus)],W()<570?.865:.84);select(D.get(focus));render()}
+function show(f){free=false;frame=Math.min(Math.max(f,1),last);let i=nodes.findLastIndex(n=>n.y<=levels[frame-1]),n=nodes[i];if(W()>620)k=Math.max(.65,Math.min(W()/1030,1.06));else k=Math.max(.34,Math.min(.84,W()/1030));center({...n,x:522},.73);select(i);render();if(frame===last)here()}
+function start(){if(clock){stop();return}if(last===1){here();return}if(frame===last)show(1);P.textContent='Ⅱ 暂停';clock=setInterval(()=>show(frame+1),document.defaultView.matchMedia('(prefers-reduced-motion:reduce)').matches?850:420)}
+grow.max=last;grow.oninput=()=>{stop();show(+grow.value);stop()};P.onclick=start;$('here').onclick=here;pick.onchange=()=>{const s=+pick.value;frame=last;stop();free=false;k=Math.min(1.08,Math.max(.72,W()/1044));if(W()<620)k=Math.max(.25,W()/1044);let i=stages[s-1][0];select(i);center(nodes[i],.24);render()}
+function zoom(f,a=W()/2,b=H()/2){stop();free=true;let m=Math.min(2.8,Math.max(.23,k*f));x=a-(a-x)*m/k;y=b-(b-y)*m/k;k=m;render()}
+$('minus').onclick=()=>zoom(1/1.23);$('plus').onclick=()=>zoom(1.23);$('reset').onclick=()=>zoom((W()/1044)/k)
+box.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&!$('tree').classList.contains('big'))return;e.preventDefault();let b=box.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.002),e.clientX-b.left,e.clientY-b.top)},{passive:false})
+function pair(){let [p,q]=Array.from(points.values());return q?[(p[0]+q[0])/2,(p[1]+q[1])/2,Math.hypot(p[0]-q[0],p[1]-q[1])]:[...p,1]}
+box.addEventListener('pointerdown',e=>{if(e.button!==0)return;stop();points.set(e.pointerId,[e.clientX,e.clientY]);e.target.setPointerCapture(e.pointerId);skip=points.size>1;pressed=pair()})
+box.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;let [a,b,d]=pair();points.set(e.pointerId,[e.clientX,e.clientY]);let [u,v,r]=pair();if(Math.abs(u-pressed[0])+Math.abs(v-pressed[1])>4)skip=true;if(!skip)return;free=true;x+=u-a;y+=v-b;if(points.size===2){const bb=box.getBoundingClientRect();zoom(r/Math.max(d,1),u-bb.left,v-bb.top)}else render()})
+for(let name of ['pointerup','pointercancel','lostpointercapture'])box.addEventListener(name,e=>{points.delete(e.pointerId);if(points.size)pressed=pair()})
+box.addEventListener('keydown',e=>{let a=e.key;if(a==='+'||a==='='||a==='-'){zoom(a==='-'?1/1.2:1.2)}else if(a==='Home'){show(1);stop()}else if(a==='End')here();else if(a.startsWith('Arrow')){stop();free=true;x+=a==='ArrowLeft'?80:a==='ArrowRight'?-80:0;y+=a==='ArrowUp'?80:a==='ArrowDown'?-80:0;render()}else return;e.preventDefault()})
+function pop(){let on=$('tree').classList.toggle('big');$('pop').textContent=on?'退出全屏 ×':'全屏查看 ⤢';$('pop').setAttribute('aria-pressed',String(on));document.body.classList.toggle('treeopen',on);$('pop').focus({preventScroll:true})}
+$('pop').onclick=pop;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tree').classList.contains('big'))pop()})
+$('inside').addEventListener('click',()=>{if($('tree').classList.contains('big'))pop()})
+new ResizeObserver(()=>{if(!free&&active===focus&&frame===last)here();else{center(nodes[D.get(active)]);render()}}).observe(box)
+here()
+if('IntersectionObserver' in window){let vis=new IntersectionObserver(es=>{if(es.some(v=>v.isIntersecting)){box.classList.add('arrived');vis.disconnect()}},{threshold:.15});vis.observe(box)}
+})();</script><script src="../profile.js"></script><script src="../columns.js"></script><script>(()=>{
+ const root=document.documentElement,btn=document.querySelector('#night'),mark=document.querySelector('#studyMark');
+ const study=columns.flatMap(c=>c.studies).find(c=>location.pathname.endsWith('/'+c.slug+'.html'));
+ if(!study)return;
+ const owner=columns.find(c=>c.studies.includes(study));
+ const active=owner.studies.filter(s=>s.slug && !['pending','planned'].includes(s.status));
+ const at=active.indexOf(study);
+ const nav=document.createElement('nav');nav.className='neighbors';nav.setAttribute('aria-label','相邻手札');
+ for(const delta of [-1,1]){
+  const n=active[at+delta];if(!n)continue;
+  const a=document.createElement('a'),tag=document.createElement('small');
+  a.href=encodeURIComponent(n.slug)+'.html';a.className=delta<0?'prev':'next';
+  tag.textContent=(delta<0?'← 上一篇':'下一篇 →')+'　'+n.code;
+  a.append(tag,n.title);nav.append(a)
+ }
+ if(nav.children.length)document.querySelector('footer').before(nav);
+ const key='paper.'+study.slug;
+ const pref=(k,v)=>{try{if(v!==undefined)localStorage.setItem('viridis.'+k,v);else return localStorage.getItem('viridis.'+k)}catch{}}
+ const setMode=(night)=>{
+  const dark=night==='1';
+  root.toggleAttribute('data-night',dark);
+  btn.setAttribute('aria-label',dark?'浅色模式':'深色模式');
+  btn.title=btn.getAttribute('aria-label');
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dark?'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5':'M20.6 14A8.9 8.9 0 0 1 10 3.4 8.9 8.9 0 1 0 20.6 14Z')+'"/></svg>'
+ };
+ const setMark=(active)=>{
+  mark.setAttribute('aria-pressed',active);mark.title=active?'移除书签':'夹入书签';mark.setAttribute('aria-label',mark.title)
+ };
+ const sync=()=>{setMode(pref('night'));setMark(pref(key)==='1')};
+ document.querySelector('.signature').textContent=author.name||author.alias;
+ document.querySelector('.brand-link span').textContent=author.alias||author.name;
+ btn.onclick=()=>{let v=root.hasAttribute('data-night')?'0':'1';pref('night',v);setMode(v)};
+ mark.onclick=()=>{let active=mark.getAttribute('aria-pressed')!=='true';pref(key,active?'1':'0');setMark(active)};
+ window.addEventListener('pageshow',sync);window.addEventListener('storage',sync);sync();
+})();</script></body></html>
