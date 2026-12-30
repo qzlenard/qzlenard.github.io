@@ -327,167 +327,217 @@ function clockPlate(){
  }
 }
 
+const skyPaths = [
+  { id:'A', label:[207,145], points:[[150,234],[177,226],[211,214],[228,184],[247,162],[288,142],[309,119]] },
+  { id:'B', label:[573,165], points:[[470,183],[508,195],[538,205],[568,249],[626,243]] },
+  { id:'C', label:[171,365], points:[[86,403],[113,386],[147,419],[168,451],[169,491]] },
+  { id:'D', label:[647,476], points:[[522,546],[537,497],[592,473],[615,448],[629,421]] },
+  { id:'E', label:[302,619], points:[[266,564],[293,555],[321,571],[347,595],[395,594],[422,630]] }
+];
+const skyCover=[
+ [[184,162],[220,175],[266,177],[283,126]],
+ [[496,244],[511,216],[542,212],[578,201],[611,216]],
+ [[98,352],[143,326],[177,354],[186,384],[199,434],[180,479]],
+ [[561,559],[578,518],[621,490],[643,421]],
+ [[266,613],[300,578],[350,555],[384,578],[408,602],[462,615]]
+];
 
-// The five sectors are reading paths, not astronomical data. Use the same fixed sky
-// on the foil and the frontispiece. Each generation is drawn across all five sectors.
-function breadthSky(){
- const rand=generator(5230821);
- const polar=(r,a)=>[380+r*cos(a),380+r*sin(a)];
- const xy=([x,y])=>x.toFixed(2)+' '+y.toFixed(2);
- const circle=(x,y,r)=>'M'+xy([x-r,y])+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0Z';
- function star(x,y,r,n=4){
+
+// A fixed engraved sky. Cover and reader share the same projection and ornaments.
+function breadthSky(cover=false){
+ const rand=generator(5230821),xys=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
+ const polar=(r,a)=>xys(380+r*cos(a),380+r*sin(a));
+ const dot=(x,y,r)=>'M'+xys(x-r,y)+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0Z';
+ function star(x,y,r){
   let d='';
-  for(let i=0;i<2*n;i++){
-   const a=i*PI/n,rad=r*(i%2?.21:i%4===2&&n===8?.55:1);
-   d+=(i?'L':'M')+xy([x+rad*cos(a),y+rad*sin(a)])
+  for(let i=0;i<8;i++)d+=(i?'L':'M')+xys(x+r*cos(i*PI/4)*(i%2?.17:1),y+r*sin(i*PI/4)*(i%2?.17:1));
+  return d+'Z'
+ }
+ const sky={rim:dot(380,380,360)+dot(380,380,355),ticks:'',poles:'',grid:'',axis:'M26 380H734M380 26V734',
+  belt:'',dust:'',specks:'',hub:star(380,cover?331:380,31),groups:[]};
+ const ticks=cover?60:144;
+ for(let i=0;i<ticks;i++){
+  const a=TAU*i/ticks;
+  sky.ticks+='M'+polar(i%12===0?353:356,a)+'L'+polar(360,a);
+  if(i%(ticks/4)===0)sky.poles+=star(380+360*cos(a),380+360*sin(a),cover?19:15)
+ }
+ function curve(x,y,a,b,tilt){
+  let d='';
+  for(let j=0;j<=120;j++){
+   const u=a*cos(j*TAU/120),v=b*sin(j*TAU/120);
+   d+=(j?'L':'M')+xys(x+u*cos(tilt)-v*sin(tilt),y+v*cos(tilt)+u*sin(tilt))
   }
   return d+'Z'
  }
- const z={rim:circle(380,380,322)+circle(380,380,330)+circle(380,380,362)+circle(380,380,368),
-  field:circle(380,380,321),dust:'',points:'',bright:'',grid:'',hours:'',jewels:'',
-  hub:star(380,380,31,8),eye:circle(380,380,35),groups:[]};
- // Orthographic graticule. All meridians meet at the same pair of inclined poles.
- const roll=.32,cs=cos(roll),sn=sin(roll);
- const spot=(x,y)=>xy([380+x*cs-y*sn,380+x*sn+y*cs]);
- for(let i=-3;i<=3;i++){
-  for(let k=0;k<=64;k++){
-   const a=k*PI/64;
-   z.grid+=(k?'L':'M')+spot(320*sin(i*PI/8)*sin(a),320*cos(a));
+ for(let i=1;i<=5;i++)sky.grid+=curve(380,380,355*sin(i*PI/12),355,0);
+ for(let i=-4;i<=4;i++)if(i){
+  const a=i*PI/12,h=380-355*sin(a),w=355*cos(a);
+  sky.grid+='M'+xys(380-w,h)+'Q'+xys(380,h+.11*355*sin(2*a))+' '+xys(380+w,h)
+ }
+ sky.belt=curve(380,369,355,92,-PI/15);
+ const reserved=[[380,380],[380,331],...skyCover.flat(),...skyPaths.flatMap(p=>[p.label,...p.points])];
+ for(let i=0;i<212;){
+  const a=rand()*TAU,r=352*Math.sqrt(rand()),x=380+r*cos(a),y=380+r*sin(a);
+  if(reserved.some(([u,v])=>Math.hypot(x-u,y-v)<18))continue;
+  if(++i%5<2)sky.specks+=dot(x,y,cover?2.6:1.45);
+  else if(!cover)sky.dust+=dot(x,y,1.05)
+ }
+ sky.groups=skyPaths.map(({id,label,points},i)=>{
+  const xy=cover?skyCover[i]:points,gr={id,label,xy,line:'',nodes:'',lights:''};
+  function addNode([x,y],j){
+   gr.line+=(j?'L':'M')+xys(x,y);
+   gr.nodes+=dot(x,y,cover?(j%2?6.1:7.4):(j%2?3.5:4.8));
+   gr.lights+=star(x,y,j%2?5.8:8.7)
   }
-  const v=i*PI/8;
-  z.grid+='M'+spot(-320*cos(v),320*sin(v))+'L'+spot(320*cos(v),320*sin(v))
- }
- for(let i=0;i<180;i++){
-  const a=TAU*i/180-PI/2;
-  if(i%36>1&&i%36<35)
-   z.hours+='M'+xy(polar(i%9===0?332:i%3===0?341:351,a))+'L'+xy(polar(362,a));
-  if(i%36===18)z.jewels+=star(...polar(346,a),9);
- }
- // Fine starlight in a loose diagonal band, drawn in three batches per frame.
- for(let i=0;i<560;i++){
-  let x=rand()*628-314,y=i<325?rand()*628-314:x*.61+(rand()+rand()+rand()-1.5)*117;
-  if(x*x+y*y>313*313||x*x+y*y<38*38)continue;
-  x+=380;y+=380;
-  if(i%23===0)z.bright+=star(x,y,3+rand()*3);
-  else if(i%5===0)z.points+=circle(x,y,1.85);
-  else z.dust+=circle(x,y,1.15)
- }
- for(let v=0;v<5;v++){
-  const angle=TAU*v/5-PI/2,group={angle,label:polar(346,angle),layers:[]};
-  let parents=[[380,380]];
-  for(let d=0;d<4;d++){
-   const n=2**d,next=[],r=[105,179,240,293][d],jitter=[18,15,14,11][d];
-   const layer={paths:[],stars:'',settings:'',beads:''};
-   for(let j=0;j<n;j++){
-    const a=angle+((j+.5+.45*(rand()-.5))/n-.5)*1.14;
-    const [x,y]=polar(r+jitter*(2*rand()-1),a);
-    const [x0,y0]=parents[floor(j/2)];
-    const path='M'+xy([x0,y0])+'L'+xy([x,y]);
-    layer.paths.push({d:path,len:Math.hypot(x-x0,y-y0)});
-    const size=[18,11.5,7.8,5.1][d]*(.86+.28*rand());
-    layer.stars+=star(x,y,size,d<2?8:4);
-    layer.beads+=circle(x,y,[5,4.2,3.4,2.7][d]);
-    if(d<2)layer.settings+=circle(x,y,d===0?13.3:8.4);
-    next.push([x,y])
-   }
-   parents=next;group.layers.push(layer)
+  xy.forEach(addNode);
+  if(cover&&(id==='A'||id==='D')){
+   gr.line+='M'+xys(...xy[2]);
+   if(id==='A'){addNode([270,210],3);addNode([238,231],4)}
+   else addNode([634,516],3)
   }
-  z.groups.push(group)
- }
- return z
+  return gr
+ });
+ return sky
 }
+
+
 function breadthCover(){
- const z=breadthSky();
- const line=(d,w,alpha=1)=>'<path d="'+d+'" stroke-width="'+w+'" opacity="'+alpha+'"/>';
- const print=(d,alpha=1)=>'<path d="'+d+'" opacity="'+alpha+'" fill="currentColor" stroke="none"/>';
+ const z=breadthSky(true);
+ const line=(d,w,alpha=1,dash='')=>'<path d="'+d+'" stroke-width="'+w+'" opacity="'+alpha+'" stroke-dasharray="'+(dash||'none')+'"/>';
+ const fill=(d,a=1)=>'<path d="'+d+'" fill="currentColor" stroke="none" opacity="'+a+'"/>';
  let svg='<svg class="etch breadth" viewBox="0 0 760 760" aria-hidden="true" stroke="currentColor">';
- svg+=line(z.rim,3.3)+line(z.grid,1.8,.42)+line(z.hours,2.6)+print(z.jewels);
- svg+=line(z.points,2.7,.78)+print(z.bright)+line(z.dust,1.7,.65);
- for(let d=0;d<4;d++){
-  const nodes=z.groups.map(a=>a.layers[d]);
-  const rays=nodes.map(s=>s.paths.map(p=>p.d).join('')).join('');
-  svg+=line(rays,[4.2,3.8,3.2,2.8][d],.8);
-  if(d<2)svg+=line(nodes.map(s=>s.settings).join(''),2.6,.87);
-  const lights=nodes.map(s=>s.stars+s.beads).join('');
-  svg+=line(lights,2.8)+print(lights);
-  svg+='<g class="vq-lit" style="--vq-delay:'+d*1.7+'s">'+line(rays,4.6)+line(lights,6.3)+'</g>';
- }
- for(const group of z.groups)svg+=print(stellarCross(group.label));
- svg+=line(z.eye,2.7)+print(z.hub)+line(z.hub,2.8);
- return svg+'</svg>';
- function stellarCross([x,y]){
-  return 'M'+x+' '+(y-16)+'l4 12 10 4 -10 4 -4 12 -4 -12 -10 -4 10 -4Z'
- }
+ svg+=line(z.rim,2.85)+line(z.ticks,2.05,.88)+fill(z.poles)+line(z.grid,1.68,.51,'3 8')+line(z.axis,1.68,.5,'4 7');
+ svg+=line(z.belt,2.3,.96,'5 6')+fill(z.dust,.58)+fill(z.specks,.89);
+ for(const gr of z.groups)svg+=line(gr.line,3.65,.97)+fill(gr.nodes);
+ svg+='<g class="vq-glint">'+fill(z.groups[1].nodes)+fill(z.hub)+'</g>';
+ svg+=fill(z.hub,.78)+'</svg>';
+ let corners='<svg class="vq-fillet" aria-hidden="true" viewBox="0 0 1000 1660" preserveAspectRatio="none" fill="currentColor">';
+ for(const x of [28,972])for(const y of [28,1632])
+  corners+='<path transform="translate('+x+' '+y+')" d="M0-17Q6-14 2-3Q14-7 17 0Q13 6 2 3Q6 14 0 17Q-6 14-2 3Q-14 7-17 0Q-14-6-2-3Q-6-13 0-17Z"/>';
+ return corners+'</svg>'+svg
 }
 function breadthPlate(){
  const z=breadthSky();
- for(const name of ['field','rim','grid','hours','jewels','dust','points','bright','hub','eye'])z[name]=new Path2D(z[name]);
- for(const group of z.groups)for(const layer of group.layers){
-  for(const name of ['stars','beads','settings'])layer[name]=new Path2D(layer[name]);
-  for(const p of layer.paths)p.d=new Path2D(p.d)
- }
- // Read the existing part summaries even when search or history rebuilds the list.
- const chosen=()=>{
-  const parent=document.getElementById('content');
-  const hit=parent.querySelector('.part summary:hover')||
-   parent.querySelector('.part summary:focus-visible')||
-   parent.querySelector('.part:not([hidden]) a:focus-visible')?.closest('.part')?.querySelector('summary');
-  const value=hit?.id?.slice(5);
-  return value?'ABCDE'.indexOf(value):-1
- };
+ for(const key in z)if(typeof z[key]==='string')z[key]=new Path2D(z[key]);
+ for(const gr of z.groups)for(const key of ['line','nodes','lights'])gr[key]=new Path2D(gr[key]);
+ const strength=skyPaths.map(()=>0);
+ let last=-1;
  return (g,t)=>{
-  const dark=document.documentElement.hasAttribute('data-night');
-  const gold=dark?'#d9b16b':'#976e31',light='#e2bf7f',ivory='#fff1c9';
-  const pick=chosen(),still=reduced.matches,step=still?4.4:(t/1.76)%5.4;
-  const reset=still?1:1-ease((step-4.84)/.56);
-  const compact=compactPlate.matches,thick=compact?1.42:1;
-  const stroke=(d,width,color,a=1)=>{
-   g.globalAlpha=a;g.lineWidth=width*thick;g.strokeStyle=color;g.stroke(d)
+  const active=breadthChoice(),still=reduced.matches,compact=compactPlate.matches;
+  const dt=last<0||still?1:Math.min(1,Math.abs(t-last));last=t;
+  const night=root.hasAttribute('data-night');
+  const brass=night?'#cba776':'#d2aa77',ivory=night?'#f6dba0':'#ffe3a1',light=night?'#e4c080':'#ebc681';
+  const stroke=(path,width,color,alpha=1,dash=[])=>{
+   g.lineWidth=width*(compact?1.46:1);g.strokeStyle=color;g.globalAlpha=alpha;
+   g.setLineDash(dash);g.stroke(path)
   };
-  const fill=(d,color,a=1)=>{g.globalAlpha=a;g.fillStyle=color;g.fill(d)};
+  const fill=(path,color,alpha=1)=>{g.fillStyle=color;g.globalAlpha=alpha;g.fill(path)};
+  function glint(x,y,r,a){
+   const l=g.createRadialGradient(x,y,0,x,y,r);
+   l.addColorStop(0,'#fffcda');l.addColorStop(.16,'#ffd684a6');l.addColorStop(.55,'#ffc36d30');l.addColorStop(1,'#ffb14600');
+   g.globalAlpha=a;g.fillStyle=l;g.fillRect(x-r,y-r,2*r,2*r)
+  }
   g.save();
-  const wash=g.createRadialGradient(316,304,40,380,380,322);
-  wash.addColorStop(0,'#43446d');wash.addColorStop(.62,'#30345e');wash.addColorStop(1,'#1d1e43');
-  fill(z.field,wash,.97);stroke(z.grid,1.2,light,.24);
-  stroke(z.rim,1.75,gold);stroke(z.hours,1.45,gold,.85);fill(z.jewels,gold);
-  fill(z.dust,ivory,.54);fill(z.points,ivory,.78);fill(z.bright,light,still?.86:.78+.16*cos(t*1.8));
-  g.textBaseline='middle';g.textAlign='center';g.font='italic '+(compact?32:27)+'px "Times New Roman",serif';
-  z.groups.forEach((group,v)=>{
-   const selected=pick===v,inactive=pick>=0&&!selected;
-   g.fillStyle=gold;g.globalAlpha=inactive?.43:1;
-   g.fillText('ABCDE'[v],group.label[0],group.label[1]+2);
-   if(selected){
-    g.beginPath();g.arc(380,380,314,group.angle-.55,group.angle+.55);
-    g.strokeStyle=light;g.lineWidth=3*thick;g.stroke()
-   }
-   group.layers.forEach((layer,d)=>{
-    const u=step-d,progress=selected?1:inactive?0:ease(u/.79)*reset;
-    const reached=selected?1:inactive?0:ease((u-.62)/.2)*reset;
-    const flash=selected?1:inactive?0:ease((u-.62)/.2)*(1-ease((u-1.03)/.42))*reset;
-    for(const p of layer.paths){
-     stroke(p.d,1.65,light,inactive?.2:.38);
-     if(progress>0){
-      if(progress<1)g.setLineDash([p.len*progress,180]);
-      stroke(p.d,selected?3.3:2.45,light,selected?1:.88*reset);
-      if(progress<1)g.setLineDash([])
-     }
-    }
-    if(d<2)stroke(layer.settings,1.45,light,.23+.65*reached);
-    if(flash)stroke(layer.stars,5.7,light,.36*flash);
-    fill(layer.stars,ivory,.18+.82*reached);fill(layer.beads,light,.31+.69*reached);
-   })
-  });
-  stroke(z.eye,1.4,light,.73);fill(z.hub,ivory);
-  g.restore()
+  g.translate(380,380);g.rotate(still?0:.025*cos(t*TAU/76));g.translate(-380,-380);
+  fill(z.dust,ivory,.65);fill(z.specks,ivory,.88);g.restore();
+  stroke(z.grid,1.18,brass,.34,[1.6,5.1]);stroke(z.axis,1.16,brass,.55,[2.5,3.5]);
+  stroke(z.belt,1.55,light,.89,[3.6,4.2]);
+
+  stroke(z.rim,1.8,brass);stroke(z.ticks,1.22,brass,.92);fill(z.poles,light);
+  glint(380,380,42,.8);fill(z.hub,ivory);
+  g.textBaseline='middle';g.textAlign='center';g.font='italic '+(compact?49:39)+'px "Times New Roman",serif';
+  z.groups.forEach((gr,i)=>{
+   const enabled=skyAllowed(gr.id);
+   const goal=enabled?(active===gr.id?1:!active&&gr.id==='B'?.58:0):0;
+   const delta=dt/(goal>strength[i]?.17:.24);
+   strength[i]+=Math.max(-delta,Math.min(delta,goal-strength[i]));
+   const k=strength[i],brightness=enabled?(!active?1:.65+.35*k):.28;
+   stroke(gr.line,1.86+.55*k,k>.4?ivory:light,brightness);
+   if(k>0)for(const [x,y] of gr.xy)glint(x,y,22,.92*k);
+   fill(gr.nodes,k>.4?ivory:light,brightness);
+   fill(gr.lights,k>.4?'#fff0c9':ivory,brightness*(.55+.45*k));
+   g.fillStyle=k>.4?ivory:light;g.globalAlpha=brightness;
+   g.fillText(gr.id,...gr.label)
+  })
  }
 }
-// In reduced-motion mode the reader's animation loop sleeps. Redraw only on interaction.
-function breadthRefresh(){
- if(reduced.matches&&document.getElementById('plate').dataset.illustration==='breadth')
-  requestAnimationFrame(plateFrame)
+
+
+const breadthCanvas=$('#plate'),skyContent=$('#content');
+let skyHover='',skyPress=null;
+function skyAllowed(id){
+ const part=document.getElementById('part-'+id)?.parentElement;
+ return part&&!part.hidden
 }
-for(const ev of ['pointerover','pointerout','focusin','focusout','click'])
- document.getElementById('content').addEventListener(ev,breadthRefresh);
+function onSky(){
+ return opened>=0&&data[opened]?.slug==='vibe-quant'&&reader.open&&!locking&&breadthCanvas.dataset.illustration==='breadth'
+}
+function breadthChoice(){
+ if(skyHover&&skyAllowed(skyHover))return skyHover;
+ const hit=skyContent.querySelector('.part:not([hidden]) :focus-visible');
+ if(hit)return hit.closest('.part').querySelector('summary').id.slice(5);
+ const open=skyContent.querySelectorAll('.part[open]:not([hidden])');
+ return open.length===1?open[0].querySelector('summary').id.slice(5):''
+}
+function skyHit(ev){
+ if(!onSky())return '';
+ const r=breadthCanvas.getBoundingClientRect(),size=Math.min(r.width,r.height);
+ if(!size)return '';
+ const x=380+(ev.clientX-r.left-r.width/2)*760/size,y=380+(ev.clientY-r.top-r.height/2)*760/size;
+ let best='',dist=(ev.pointerType==='touch'?22:12)*760/size;
+ function test(id,sx,sy){
+  const d=Math.hypot(x-sx,y-sy);
+  if(d<dist){dist=d;best=id}
+ }
+ for(const {points,label,id} of skyPaths){
+  if(!skyAllowed(id))continue;
+  test(id,...label);
+  for(let j=1;j<points.length;j++){
+   const [x1,y1]=points[j-1],[x2,y2]=points[j],dx=x2-x1,dy=y2-y1;
+   const u=sat(((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy));
+   test(id,x1+u*dx,y1+u*dy)
+  }
+ }
+ return best
+}
+function skyPoint(id,canvas=false){
+ breadthCanvas.classList.toggle('vq-hover',!!id&&canvas);
+ if(skyHover===id)return;
+ if(skyHover)document.getElementById('part-'+skyHover)?.classList.remove('vq-over');
+ skyHover=id;
+ if(id)document.getElementById('part-'+id)?.classList.add('vq-over');
+ breadthRefresh()
+}
+function clearSky(){
+ skyPoint('');skyPress=null
+}
+function breadthRefresh(){
+ if(reduced.matches&&breadthCanvas.dataset.illustration==='breadth')requestAnimationFrame(plateFrame)
+}
+breadthCanvas.addEventListener('pointermove',ev=>{
+ if(!onSky())return;
+ if(skyPress&&Math.hypot(ev.clientX-skyPress.clientX,ev.clientY-skyPress.clientY)>9)skyPress=null;
+ if(ev.pointerType!=='touch')skyPoint(skyHit(ev),true)
+});
+breadthCanvas.addEventListener('pointerdown',ev=>{if(onSky()&&ev.isPrimary)skyPress=ev});
+breadthCanvas.addEventListener('pointerleave',()=>{if(onSky())skyPoint('')});
+breadthCanvas.addEventListener('pointercancel',clearSky);
+breadthCanvas.addEventListener('click',ev=>{
+ if(!skyPress)return;
+ const id=skyHit(skyPress);skyPress=null;
+ if(!id||skyHit(ev)!==id)return;
+ document.getElementById('part-'+id).click()
+});
+for(const type of ['pointerover','focusin'])skyContent.addEventListener(type,ev=>{
+ if(!onSky()||ev.pointerType==='touch')return;
+ const s=ev.target.closest('.part')?.querySelector('summary');
+ skyPoint(s?s.id.slice(5):'')
+});
+for(const type of ['pointerout','focusout','input'])skyContent.addEventListener(type,()=>{
+ if(onSky()){skyPoint('');breadthRefresh()}
+});
+skyContent.addEventListener('toggle',breadthRefresh,true);
+skyContent.addEventListener('click',breadthRefresh);
 reduced.addEventListener('change',breadthRefresh);
 
 const artList=[
@@ -499,7 +549,7 @@ const artList=[
  {key:'deviations',name:'',desc:'日频相对仓位示意。两束曲线围绕同一基准线交错，金色游标逐日标出对应的超配与低配。',draw:deviationPlate,seed:0,start:1.8,side:760},
  {key:'clockwork',name:'',desc:'金线沿四层时盘依次传递，示意行情可见、策略发令、撮合执行和回报发布。刻度不代表实测延迟。',draw:clockPlate,seed:0,start:1.1,side:1140},
  {key:'rotation',name:'',desc:'行业轮动示意。三十片叶子代表三十个行业，金色标出当月模拟入选的至多五个行业。外圈标记十二个月。',draw:sectorCalendar,seed:30512,start:0,side:1080},
- {key:'breadth',name:'',desc:'星图按同心层次逐圈点亮。自正上方顺时针的五组星座对应 A 至 E 卷，悬停卷名或用键盘聚焦可单独点亮。星点只作示意。',draw:breadthPlate,seed:0,start:1.4,side:988}
+ {key:'breadth',name:'',desc:'点击星群或在分卷目录用回车键展开对应卷。A 在左上，B 在右上，C 在左中，D 在右下，E 在下方。',draw:breadthPlate,seed:0,start:1.4,side:988}
 ];
 function artFor(column){
  const idx=artList.findIndex(a=>a.key===column.art);
@@ -693,7 +743,8 @@ function volumeSearch(bar,group,track,d){
    }
   }
   empty.hidden=rows.some(r=>!r.li.hidden);
-  empty.textContent=empty.hidden?'':'没有匹配的文章'
+  empty.textContent=empty.hidden?'':'没有匹配的文章';
+  if(d.slug==='vibe-quant')breadthRefresh()
  }
  box.addEventListener('input',apply);
  if(location.protocol!=='file:'&&rows.length>0){
@@ -711,7 +762,9 @@ function volumeSearch(bar,group,track,d){
 }
 
 function fillContents(d){
+ clearSky();
  const tools=$('#reader .tools');
+ tools.querySelector('#vqSearch')?.remove();
  let search=tools.querySelector('.catalogue-link');
  if(d.catalogue){
   if(!search){
@@ -816,6 +869,9 @@ function fillContents(d){
   renderPapers(add(details,'ol','toc'),papers);
   tracks.push(details);
   summary.onclick=ev=>{
+   if(d.slug==='vibe-quant'&&$('#vqQuery')?.value.trim()){
+    ev.preventDefault();if(!details.hidden)reveal(summary);return
+   }
    ev.preventDefault();const opening=!details.open;
    if(opening)for(const el of tracks)el.open=false;
    details.open=opening;
@@ -841,6 +897,50 @@ function fillContents(d){
  }else if(['daily-long-short','vibe-quant'].includes(d.slug)&&tracks.length>1){
   bar.style.flexWrap='wrap';
   volumeSearch(bar,group,group,d)
+ }
+
+ if(d.slug==='vibe-quant'){
+  $('#kind').textContent='Miscellany';
+  const count=bar.firstElementChild;
+  count.textContent=d.parts.length+' 卷 · '+d.studies.length+' 篇';
+  const heading=document.createElement('h4');
+  heading.textContent='分卷目录';bar.prepend(heading);
+  // Keep each date with its separator, allowing the subject to wrap as a unit.
+  for(const name of group.querySelectorAll('.part summary b')){
+   const text=name.firstChild;
+   if(text?.nodeType!==Node.TEXT_NODE)continue;
+   const parts=text.data.match(/^(.+?\s·\s)(.+)$/u);
+   if(!parts)continue;
+   const date=document.createElement('span'),subject=document.createElement('span');
+   date.textContent=parts[1];subject.textContent=parts[2];
+   text.replaceWith(date,subject)
+  }
+  const input=bar.querySelector('.volume-search input');
+  if(input){
+   const button=document.createElement('button');
+   button.type='button';button.className='ico tip';button.id='vqSearch';
+   button.setAttribute('aria-label','查找全书');
+   button.setAttribute('aria-expanded','false');
+   input.id='vqQuery';button.setAttribute('aria-controls',input.id);
+   button.append(bar.querySelector('.volume-search svg').cloneNode(true));
+   tools.prepend(button);
+   function toggleSearch(open){
+    bar.classList.toggle('searching',open);
+    button.setAttribute('aria-expanded',String(open));
+    if(open){
+     copy.scrollTop=0;input.focus()
+    }else{
+     if(input.value){input.value='';input.dispatchEvent(new Event('input'))}
+     button.focus()
+    }
+   }
+   button.onclick=()=>toggleSearch(!bar.classList.contains('searching'));
+   input.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+     event.preventDefault();event.stopPropagation();toggleSearch(false)
+    }
+   })
+  }
  }
  syncToggle();showPaperMarks()
 }
@@ -921,12 +1021,14 @@ function turnTo(i){
 }
 function fly(close){
  if(reduced.matches)return Promise.resolve();
- const a=panel.getBoundingClientRect(),src=anchor?.getBoundingClientRect(),right=$('#leaf').getBoundingClientRect();
+ const a=panel.getBoundingClientRect(),src=(anchor?.querySelector('[data-binding=indigo] > .book')||anchor)?.getBoundingClientRect(),right=$('#leaf').getBoundingClientRect();
  const isBook=anchor&&anchor.classList.contains('volume')&&innerWidth>860;
  const dur=isBook?close?440:625:close?260:370;
  const opt={duration:dur,easing:'cubic-bezier(.24,.73,.33,1)',direction:close?'reverse':'normal',fill:'both'};
  const anims=[];
  if(src&&isBook){
+  // The moving N01 jacket retains its cloth proportions as it reaches the gutter.
+  if(anchor.dataset.binding==='indigo')right.width=right.height*.651;
   const jacket=anchor.querySelector('.jacket').cloneNode(true);
   const book=document.createElement('div');book.dataset.binding=anchor.dataset.binding;book.className='flying';book.append(jacket);
   Object.assign(book.style,{left:right.x+'px',top:right.y+'px',width:right.width+'px',height:right.height+'px'});
@@ -964,8 +1066,12 @@ async function shut(){
   const bounds=source.getBoundingClientRect();
   if(bounds.top<0||bounds.bottom>innerHeight)source.scrollIntoView({block:'center',behavior:'instant'})
  }
- await fly(true);anchor?.classList.remove('taken');reader.close();opened=-1;plateDraw=null;anchor=null;locking=false;pendingClose=false;last=0;
+ await fly(true);clearSky();anchor?.classList.remove('taken');reader.close();opened=-1;plateDraw=null;anchor=null;locking=false;pendingClose=false;last=0;
  if(source)source.focus({preventScroll:true});
+ // Fragment navigation can move focus to the body after the dialog closes.
+ if(source?.dataset.column==='vibe-quant')requestAnimationFrame(()=>{
+  if(!reader.open&&document.activeElement===document.body)source.focus({preventScroll:true})
+ });
  if(syncLater){syncLater=false;syncColumn()}
 }
 $('#save').onclick=()=>{
@@ -979,6 +1085,9 @@ $('#close').onclick=dismiss;
 reader.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 reader.onclick=e=>{if(e.target===reader)dismiss()};
 reader.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#vqSearch')?.getAttribute('aria-expanded')==='true'){
+  e.preventDefault();$('#vqSearch').click();return
+ }
  if(opened<0)return;
  if(e.target.matches('input,textarea'))return;
  if(data.length>1&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();turnTo(opened+(e.key==='ArrowRight'?1:-1))}
